@@ -160,14 +160,88 @@ export default function CRMPage() {
     (lead.industry || '').toLowerCase().includes(search.toLowerCase())
   );
 
+  const totalLeads = leads.length;
+
+  const newLeads = leads.filter(
+    (lead) => lead.status === 'New'
+  ).length;
+
+  const quotationLeads = leads.filter(
+    (lead) => lead.status === 'Quotation Sent'
+  ).length;
+
+  const followupLeads = leads.filter(
+    (lead) => lead.status === 'Follow Up'
+  ).length;
+
+  const closedLeads = leads.filter(
+    (lead) => lead.status === 'Closed'
+  ).length;
+
   return (
     <div className="min-h-screen bg-gray-100 p-6">
 
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
 
         <h1 className="text-4xl font-bold text-[#092E20] mb-8">
           Vaishnavi Enterprise CRM
         </h1>
+
+        {/* DASHBOARD */}
+
+        <div className="grid md:grid-cols-5 gap-4 mb-8">
+
+          <div className="bg-white rounded-2xl shadow p-6">
+            <h2 className="text-gray-500 text-sm">
+              Total Leads
+            </h2>
+
+            <p className="text-3xl font-bold mt-2">
+              {totalLeads}
+            </p>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow p-6">
+            <h2 className="text-gray-500 text-sm">
+              New Leads
+            </h2>
+
+            <p className="text-3xl font-bold mt-2">
+              {newLeads}
+            </p>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow p-6">
+            <h2 className="text-gray-500 text-sm">
+              Follow Up
+            </h2>
+
+            <p className="text-3xl font-bold mt-2">
+              {followupLeads}
+            </p>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow p-6">
+            <h2 className="text-gray-500 text-sm">
+              Quotation Sent
+            </h2>
+
+            <p className="text-3xl font-bold mt-2">
+              {quotationLeads}
+            </p>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow p-6">
+            <h2 className="text-gray-500 text-sm">
+              Closed Deals
+            </h2>
+
+            <p className="text-3xl font-bold mt-2">
+              {closedLeads}
+            </p>
+          </div>
+
+        </div>
 
         <div className="bg-white rounded-2xl shadow p-6 mb-6">
 
