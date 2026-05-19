@@ -28,6 +28,26 @@ interface Lead {
   notes?: string[];
 }
 
+const industries = [
+  'FMCG Industry',
+  'Pharmaceutical Industry',
+  'Cosmetic & Personal Care Industry',
+  'Chemical Industry',
+  'Food & Beverage Industry',
+  'Retail & Supermarket Industry',
+  'E-Commerce Industry',
+  'Dairy Industry',
+  'Agro & Pesticide Industry',
+  'Jewelry & Luxury Packaging Industry',
+  'Manufacturing Industry',
+  'Healthcare & Medical Supplies Industry',
+  'Stationery & Printing Industry',
+  'Paint & Lubricant Industry',
+  'Home Care & Cleaning Products Industry',
+  'Beverage & Bottling Industry',
+  'Plastic Products Industry',
+];
+
 export default function CRMPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [search, setSearch] = useState('');
@@ -100,6 +120,20 @@ export default function CRMPage() {
     await setDoc(doc(db, 'leads', lead.id), lead);
 
     setEditingLead(null);
+  };
+
+  const updateLeadField = (
+    id: string | undefined,
+    field: keyof Lead,
+    value: string
+  ) => {
+    setLeads((prev) =>
+      prev.map((lead) =>
+        lead.id === id
+          ? { ...lead, [field]: value }
+          : lead
+      )
+    );
   };
 
   const addNote = async (lead: Lead) => {
@@ -192,12 +226,20 @@ export default function CRMPage() {
               className="border p-3 rounded-xl"
             />
 
-            <input
-              placeholder="Industry"
+            <select
               value={industry}
               onChange={(e) => setIndustry(e.target.value)}
               className="border p-3 rounded-xl"
-            />
+            >
+              <option value="">Select Industry</option>
+
+              {industries.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+
+            </select>
 
             <select
               value={status}
@@ -237,203 +279,193 @@ export default function CRMPage() {
               className="bg-white rounded-2xl shadow p-6"
             >
 
-              <div className="flex flex-col gap-4">
+              <div className="grid md:grid-cols-2 gap-4">
 
-                <div>
+                <input
+                  value={lead.name}
+                  disabled={editingLead !== lead.id}
+                  onChange={(e) =>
+                    updateLeadField(lead.id, 'name', e.target.value)
+                  }
+                  className="border p-3 rounded-xl"
+                />
 
-                  {editingLead === lead.id ? (
+                <input
+                  value={lead.company}
+                  disabled={editingLead !== lead.id}
+                  onChange={(e) =>
+                    updateLeadField(lead.id, 'company', e.target.value)
+                  }
+                  className="border p-3 rounded-xl"
+                />
 
-                    <input
-                      value={lead.name}
-                      onChange={(e) => {
-                        setLeads((prev) =>
-                          prev.map((l) =>
-                            l.id === lead.id
-                              ? { ...l, name: e.target.value }
-                              : l
-                          )
-                        );
-                      }}
-                      className="border p-2 rounded-xl w-full"
-                    />
+                <input
+                  value={lead.phone}
+                  disabled={editingLead !== lead.id}
+                  onChange={(e) =>
+                    updateLeadField(lead.id, 'phone', e.target.value)
+                  }
+                  className="border p-3 rounded-xl"
+                />
 
-                  ) : (
+                <input
+                  value={lead.email || ''}
+                  disabled={editingLead !== lead.id}
+                  onChange={(e) =>
+                    updateLeadField(lead.id, 'email', e.target.value)
+                  }
+                  className="border p-3 rounded-xl"
+                />
 
-                    <h2 className="text-2xl font-semibold">
-                      {lead.name}
-                    </h2>
+                <input
+                  value={lead.website || ''}
+                  disabled={editingLead !== lead.id}
+                  onChange={(e) =>
+                    updateLeadField(lead.id, 'website', e.target.value)
+                  }
+                  className="border p-3 rounded-xl"
+                />
 
-                  )}
+                <input
+                  value={lead.address || ''}
+                  disabled={editingLead !== lead.id}
+                  onChange={(e) =>
+                    updateLeadField(lead.id, 'address', e.target.value)
+                  }
+                  className="border p-3 rounded-xl"
+                />
 
-                  <p>{lead.company}</p>
+                <select
+                  value={lead.industry || ''}
+                  disabled={editingLead !== lead.id}
+                  onChange={(e) =>
+                    updateLeadField(lead.id, 'industry', e.target.value)
+                  }
+                  className="border p-3 rounded-xl"
+                >
+                  <option value="">Select Industry</option>
 
-                  <p>{lead.phone}</p>
+                  {industries.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
 
-                  {lead.email && (
-                    <p>Email: {lead.email}</p>
-                  )}
+                </select>
 
-                  {lead.website && (
-                    <p>
-                      Website:{' '}
-                      <a
-                        href={
-                          lead.website.startsWith('http')
-                            ? lead.website
-                            : `https://${lead.website}`
-                        }
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-600 underline"
+                <select
+                  value={lead.status}
+                  disabled={editingLead !== lead.id}
+                  onChange={(e) =>
+                    updateLeadField(lead.id, 'status', e.target.value)
+                  }
+                  className="border p-3 rounded-xl"
+                >
+                  <option>New</option>
+                  <option>Quotation Sent</option>
+                  <option>Follow Up</option>
+                  <option>Closed</option>
+                </select>
+
+                <input
+                  type="date"
+                  value={lead.followup}
+                  disabled={editingLead !== lead.id}
+                  onChange={(e) =>
+                    updateLeadField(lead.id, 'followup', e.target.value)
+                  }
+                  className="border p-3 rounded-xl"
+                />
+
+              </div>
+
+              <div className="flex flex-wrap gap-3 mt-6">
+
+                <a
+                  href={`tel:${lead.phone}`}
+                  className="bg-green-600 text-white px-4 py-2 rounded-xl"
+                >
+                  Call
+                </a>
+
+                <a
+                  href={`https://wa.me/91${lead.phone}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-green-500 text-white px-4 py-2 rounded-xl"
+                >
+                  WhatsApp
+                </a>
+
+                {editingLead === lead.id ? (
+
+                  <button
+                    onClick={() => updateLead(lead)}
+                    className="bg-blue-600 text-white px-4 py-2 rounded-xl"
+                  >
+                    Save
+                  </button>
+
+                ) : (
+
+                  <button
+                    onClick={() => setEditingLead(lead.id || null)}
+                    className="bg-yellow-500 text-white px-4 py-2 rounded-xl"
+                  >
+                    Edit
+                  </button>
+
+                )}
+
+                <button
+                  onClick={() => deleteLead(lead.id)}
+                  className="bg-red-600 text-white px-4 py-2 rounded-xl"
+                >
+                  Delete
+                </button>
+
+              </div>
+
+              <div className="border-t pt-4 mt-6">
+
+                <h3 className="font-bold mb-3">
+                  Notes History
+                </h3>
+
+                <div className="space-y-2 mb-4">
+
+                  {lead.notes && lead.notes.length > 0 ? (
+                    lead.notes.map((n, index) => (
+                      <div
+                        key={index}
+                        className="bg-gray-100 p-3 rounded-xl text-sm"
                       >
-                        {lead.website}
-                      </a>
+                        {n}
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-gray-500">
+                      No notes added
                     </p>
                   )}
 
-                  {lead.address && (
-                    <p>Address: {lead.address}</p>
-                  )}
-
-                  {lead.industry && (
-                    <p>Industry: {lead.industry}</p>
-                  )}
-
-                  <p className="mt-2">
-                    Status:
-                    <span className="font-semibold ml-2">
-                      {lead.status}
-                    </span>
-                  </p>
-
-                  <p>
-                    Follow Up:
-                    <span className="font-semibold ml-2">
-                      {lead.followup || 'Not Set'}
-                    </span>
-                  </p>
-
                 </div>
 
-                <div className="flex flex-wrap gap-3">
+                <div className="flex gap-3">
 
-                  <a
-                    href={`tel:${lead.phone}`}
-                    className="bg-green-600 text-white px-4 py-2 rounded-xl"
-                  >
-                    Call
-                  </a>
-
-                  <a
-                    href={`https://wa.me/91${lead.phone}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bg-green-500 text-white px-4 py-2 rounded-xl"
-                  >
-                    WhatsApp
-                  </a>
-
-                  <a
-                    href={`https://wa.me/91${lead.phone}?text=${encodeURIComponent(
-                      `Hello ${lead.name},
-
-Sharing Vaishnavi Enterprise company profile:
-
-https://vaishnavienterprise.in/company-profile.pdf`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
-                  >
-                    Send Intro
-                  </a>
-
-                  <a
-                    href={`https://wa.me/91${lead.phone}?text=${encodeURIComponent(
-                      `Hello ${lead.name},
-
-Sharing your quotation from Vaishnavi Enterprise. Download here:
-
-https://vaishnavienterprise.in/quotation-template.pdf`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bg-blue-600 text-white px-4 py-2 rounded-xl"
-                  >
-                    Send Quotation
-                  </a>
-
-                  {editingLead === lead.id ? (
-
-                    <button
-                      onClick={() => updateLead(lead)}
-                      className="bg-blue-600 text-white px-4 py-2 rounded-xl"
-                    >
-                      Save
-                    </button>
-
-                  ) : (
-
-                    <button
-                      onClick={() => setEditingLead(lead.id || null)}
-                      className="bg-yellow-500 text-white px-4 py-2 rounded-xl"
-                    >
-                      Edit
-                    </button>
-
-                  )}
+                  <input
+                    placeholder="Add call notes..."
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    className="flex-1 border p-3 rounded-xl"
+                  />
 
                   <button
-                    onClick={() => deleteLead(lead.id)}
-                    className="bg-red-600 text-white px-4 py-2 rounded-xl"
+                    onClick={() => addNote(lead)}
+                    className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
                   >
-                    Delete
+                    Save Note
                   </button>
-
-                </div>
-
-                <div className="border-t pt-4">
-
-                  <h3 className="font-bold mb-3">
-                    Notes History
-                  </h3>
-
-                  <div className="space-y-2 mb-4">
-
-                    {lead.notes && lead.notes.length > 0 ? (
-                      lead.notes.map((n, index) => (
-                        <div
-                          key={index}
-                          className="bg-gray-100 p-3 rounded-xl text-sm"
-                        >
-                          {n}
-                        </div>
-                      ))
-                    ) : (
-                      <p className="text-gray-500">
-                        No notes added
-                      </p>
-                    )}
-
-                  </div>
-
-                  <div className="flex gap-3">
-
-                    <input
-                      placeholder="Add call notes..."
-                      value={note}
-                      onChange={(e) => setNote(e.target.value)}
-                      className="flex-1 border p-3 rounded-xl"
-                    />
-
-                    <button
-                      onClick={() => addNote(lead)}
-                      className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
-                    >
-                      Save Note
-                    </button>
-
-                  </div>
 
                 </div>
 
