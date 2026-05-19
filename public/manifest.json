@@ -1,10 +1,10 @@
 {
-  "name": "Vaishnavi Enterprise",
-  "short_name": "Vaishnavi",
-  "description": "Label Printing Solutions",
-  "start_url": "/",
+  "name": "Vaishnavi Enterprise CRM",
+  "short_name": "VE CRM",
+  "description": "CRM and quotation manager for Vaishnavi Enterprise",
+  "start_url": "/app/crm",
   "display": "standalone",
-  "background_color": "#05110B",
+  "background_color": "#ffffff",
   "theme_color": "#092E20",
   "orientation": "portrait",
   "icons": [
