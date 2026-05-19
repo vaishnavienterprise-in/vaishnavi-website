@@ -54,6 +54,7 @@ const weekdays = [
   'Wednesday',
   'Thursday',
   'Friday',
+  'Saturday',
 ];
 
 export default function CRMPage() {
@@ -268,37 +269,29 @@ export default function CRMPage() {
 
         </div>
 
-        {/* WEEKDAY CALLING DASHBOARD */}
+        {/* WEEKDAY DASHBOARD */}
 
         <div className="bg-white rounded-2xl shadow p-6 mb-10">
 
-          <h2 className="text-3xl font-bold text-[#092E20] mb-6">
-            Weekly Calling Dashboard
-          </h2>
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
 
-          {/* DAY TABS */}
+            <h2 className="text-3xl font-bold text-[#092E20]">
+              Weekly Calling Dashboard
+            </h2>
 
-          <div className="flex flex-wrap gap-3 mb-8">
-
-            {weekdays.map((day) => (
-
-              <button
-                key={day}
-                onClick={() => setSelectedDay(day)}
-                className={`px-5 py-3 rounded-xl font-semibold ${
-                  selectedDay === day
-                    ? 'bg-[#092E20] text-white'
-                    : 'bg-gray-200'
-                }`}
-              >
-                {day}
-              </button>
-
-            ))}
+            <select
+              value={selectedDay}
+              onChange={(e) => setSelectedDay(e.target.value)}
+              className="border p-3 rounded-xl w-full md:w-64"
+            >
+              {weekdays.map((day) => (
+                <option key={day} value={day}>
+                  {day}
+                </option>
+              ))}
+            </select>
 
           </div>
-
-          {/* DAY LEADS */}
 
           <div className="grid md:grid-cols-2 gap-4">
 
@@ -465,112 +458,6 @@ export default function CRMPage() {
           >
             Add Lead
           </button>
-
-        </div>
-
-        {/* LEADS */}
-
-        <div className="space-y-4">
-
-          {filteredLeads.map((lead) => (
-
-            <div
-              key={lead.id}
-              className="bg-white rounded-2xl shadow p-6"
-            >
-
-              <div className="grid md:grid-cols-2 gap-4">
-
-                <input
-                  value={lead.name}
-                  disabled={editingLead !== lead.id}
-                  onChange={(e) =>
-                    updateLeadField(lead.id, 'name', e.target.value)
-                  }
-                  className="border p-3 rounded-xl"
-                />
-
-                <input
-                  value={lead.company}
-                  disabled={editingLead !== lead.id}
-                  onChange={(e) =>
-                    updateLeadField(lead.id, 'company', e.target.value)
-                  }
-                  className="border p-3 rounded-xl"
-                />
-
-                <input
-                  value={lead.phone}
-                  disabled={editingLead !== lead.id}
-                  onChange={(e) =>
-                    updateLeadField(lead.id, 'phone', e.target.value)
-                  }
-                  className="border p-3 rounded-xl"
-                />
-
-                <input
-                  value={lead.email || ''}
-                  disabled={editingLead !== lead.id}
-                  onChange={(e) =>
-                    updateLeadField(lead.id, 'email', e.target.value)
-                  }
-                  className="border p-3 rounded-xl"
-                />
-
-                <input
-                  value={lead.website || ''}
-                  disabled={editingLead !== lead.id}
-                  onChange={(e) =>
-                    updateLeadField(lead.id, 'website', e.target.value)
-                  }
-                  className="border p-3 rounded-xl"
-                />
-
-                <input
-                  value={lead.address || ''}
-                  disabled={editingLead !== lead.id}
-                  onChange={(e) =>
-                    updateLeadField(lead.id, 'address', e.target.value)
-                  }
-                  className="border p-3 rounded-xl"
-                />
-
-              </div>
-
-              <div className="flex flex-wrap gap-3 mt-6">
-
-                {editingLead === lead.id ? (
-
-                  <button
-                    onClick={() => updateLead(lead)}
-                    className="bg-blue-600 text-white px-4 py-2 rounded-xl"
-                  >
-                    Save
-                  </button>
-
-                ) : (
-
-                  <button
-                    onClick={() => setEditingLead(lead.id || null)}
-                    className="bg-yellow-500 text-white px-4 py-2 rounded-xl"
-                  >
-                    Edit
-                  </button>
-
-                )}
-
-                <button
-                  onClick={() => deleteLead(lead.id)}
-                  className="bg-red-600 text-white px-4 py-2 rounded-xl"
-                >
-                  Delete
-                </button>
-
-              </div>
-
-            </div>
-
-          ))}
 
         </div>
 
