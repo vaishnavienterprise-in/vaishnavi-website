@@ -23,6 +23,7 @@ interface Lead {
   website?: string;
   address?: string;
   industry?: string;
+  assignedDay?: string;
   status: string;
   followup: string;
   notes?: string[];
@@ -61,7 +62,8 @@ export default function CRMPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [search, setSearch] = useState('');
 
-  const [selectedDay, setSelectedDay] = useState('Monday');
+  const [selectedDay, setSelectedDay] =
+    useState('Monday');
 
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
@@ -70,20 +72,25 @@ export default function CRMPage() {
   const [website, setWebsite] = useState('');
   const [address, setAddress] = useState('');
   const [industry, setIndustry] = useState('');
+  const [assignedDay, setAssignedDay] =
+    useState('Monday');
   const [status, setStatus] = useState('New');
   const [followup, setFollowup] = useState('');
   const [note, setNote] = useState('');
 
-  const [editingLead, setEditingLead] = useState<string | null>(null);
+  const [editingLead, setEditingLead] =
+    useState<string | null>(null);
 
   useEffect(() => {
     const unsubscribe = onSnapshot(
       collection(db, 'leads'),
       (snapshot) => {
-        const leadsData: Lead[] = snapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...(doc.data() as Omit<Lead, 'id'>),
-        }));
+        const leadsData: Lead[] = snapshot.docs.map(
+          (doc) => ({
+            id: doc.id,
+            ...(doc.data() as Omit<Lead, 'id'>),
+          })
+        );
 
         setLeads(leadsData);
       }
@@ -103,6 +110,7 @@ export default function CRMPage() {
       website,
       address,
       industry,
+      assignedDay,
       status,
       followup,
       notes: [],
@@ -115,6 +123,7 @@ export default function CRMPage() {
     setWebsite('');
     setAddress('');
     setIndustry('');
+    setAssignedDay('Monday');
     setStatus('New');
     setFollowup('');
   };
@@ -123,6 +132,14 @@ export default function CRMPage() {
     if (!id) return;
 
     await deleteDoc(doc(db, 'leads', id));
+  };
+
+  const markDone = async (lead: Lead) => {
+    if (!lead.id) return;
+
+    await updateDoc(doc(db, 'leads', lead.id), {
+      status: 'Closed',
+    });
   };
 
   const updateLead = async (lead: Lead) => {
@@ -147,20 +164,6 @@ export default function CRMPage() {
     );
   };
 
-  const addNote = async (lead: Lead) => {
-    if (!note || !lead.id) return;
-
-    const currentNotes = lead.notes || [];
-
-    const newNote = `${new Date().toLocaleDateString()} - ${note}`;
-
-    await updateDoc(doc(db, 'leads', lead.id), {
-      notes: [...currentNotes, newNote],
-    });
-
-    setNote('');
-  };
-
   const getWeekday = (dateString: string) => {
     if (!dateString) return '';
 
@@ -171,38 +174,35 @@ export default function CRMPage() {
     });
   };
 
-  const weekdayLeads = leads.filter(
+  const assignedLeads = leads.filter(
+    (lead) =>
+      lead.assignedDay === selectedDay &&
+      lead.status !== 'Closed'
+  );
+
+  const followupLeads = leads.filter(
     (lead) =>
       getWeekday(lead.followup) === selectedDay &&
       lead.status !== 'Closed'
   );
 
   const filteredLeads = leads.filter((lead) =>
-    lead.name.toLowerCase().includes(search.toLowerCase()) ||
-    lead.company.toLowerCase().includes(search.toLowerCase()) ||
-    lead.phone.includes(search) ||
-    (lead.industry || '')
+    lead.name
       .toLowerCase()
-      .includes(search.toLowerCase())
+      .includes(search.toLowerCase()) ||
+    lead.company
+      .toLowerCase()
+      .includes(search.toLowerCase()) ||
+    lead.phone.includes(search)
   );
 
-  const totalLeads = leads.length;
-
-  const newLeads = leads.filter(
-    (lead) => lead.status === 'New'
-  ).length;
-
-  const quotationLeads = leads.filter(
-    (lead) => lead.status === 'Quotation Sent'
-  ).length;
-
-  const followupLeads = leads.filter(
-    (lead) => lead.status === 'Follow Up'
-  ).length;
-
-  const closedLeads = leads.filter(
-    (lead) => lead.status === 'Closed'
-  ).length;
+  const getDayCount = (day: string) => {
+    return leads.filter(
+      (lead) =>
+        lead.assignedDay === day &&
+        lead.status !== 'Closed'
+    ).length;
+  };
 
   return (
     <div className="min-h-screen bg-gray-100 p-6">
@@ -213,75 +213,50 @@ export default function CRMPage() {
           Vaishnavi Enterprise CRM
         </h1>
 
-        {/* DASHBOARD */}
+        {/* DAY COUNTS */}
 
-        <div className="grid md:grid-cols-5 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-8">
 
-          <div className="bg-white rounded-2xl shadow p-6">
-            <h2 className="text-gray-500 text-sm">
-              Total Leads
-            </h2>
+          {weekdays.map((day) => (
 
-            <p className="text-3xl font-bold mt-2">
-              {totalLeads}
-            </p>
-          </div>
+            <div
+              key={day}
+              className="bg-white rounded-2xl shadow p-4 text-center"
+            >
 
-          <div className="bg-white rounded-2xl shadow p-6">
-            <h2 className="text-gray-500 text-sm">
-              New Leads
-            </h2>
+              <h2 className="font-semibold text-gray-700">
+                {day}
+              </h2>
 
-            <p className="text-3xl font-bold mt-2">
-              {newLeads}
-            </p>
-          </div>
+              <p className="text-3xl font-bold mt-2 text-[#092E20]">
+                {getDayCount(day)}
+              </p>
 
-          <div className="bg-white rounded-2xl shadow p-6">
-            <h2 className="text-gray-500 text-sm">
-              Follow Up
-            </h2>
+              <p className="text-sm text-gray-500 mt-1">
+                Leads
+              </p>
 
-            <p className="text-3xl font-bold mt-2">
-              {followupLeads}
-            </p>
-          </div>
+            </div>
 
-          <div className="bg-white rounded-2xl shadow p-6">
-            <h2 className="text-gray-500 text-sm">
-              Quotation Sent
-            </h2>
-
-            <p className="text-3xl font-bold mt-2">
-              {quotationLeads}
-            </p>
-          </div>
-
-          <div className="bg-white rounded-2xl shadow p-6">
-            <h2 className="text-gray-500 text-sm">
-              Closed Deals
-            </h2>
-
-            <p className="text-3xl font-bold mt-2">
-              {closedLeads}
-            </p>
-          </div>
+          ))}
 
         </div>
 
-        {/* WEEKDAY DASHBOARD */}
+        {/* DAY SELECTOR */}
 
-        <div className="bg-white rounded-2xl shadow p-6 mb-10">
+        <div className="bg-white rounded-2xl shadow p-6 mb-8">
 
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
 
             <h2 className="text-3xl font-bold text-[#092E20]">
-              Weekly Calling Dashboard
+              Calling Dashboard
             </h2>
 
             <select
               value={selectedDay}
-              onChange={(e) => setSelectedDay(e.target.value)}
+              onChange={(e) =>
+                setSelectedDay(e.target.value)
+              }
               className="border p-3 rounded-xl w-full md:w-64"
             >
               {weekdays.map((day) => (
@@ -293,10 +268,83 @@ export default function CRMPage() {
 
           </div>
 
+        </div>
+
+        {/* FOLLOW-UP QUEUE */}
+
+        <div className="bg-red-50 border border-red-200 rounded-2xl p-6 mb-10">
+
+          <h2 className="text-2xl font-bold text-red-700 mb-6">
+            Urgent Follow-Ups
+          </h2>
+
           <div className="grid md:grid-cols-2 gap-4">
 
-            {weekdayLeads.length > 0 ? (
-              weekdayLeads.map((lead) => (
+            {followupLeads.length > 0 ? (
+              followupLeads.map((lead) => (
+
+                <div
+                  key={lead.id}
+                  className="bg-white rounded-2xl p-5 shadow"
+                >
+
+                  <h3 className="text-xl font-bold">
+                    {lead.name}
+                  </h3>
+
+                  <p>{lead.company}</p>
+
+                  <p>{lead.phone}</p>
+
+                  <p className="mt-2 text-red-600 text-sm">
+                    Follow-Up:
+                    {' '}
+                    {lead.followup}
+                  </p>
+
+                  <div className="flex flex-wrap gap-3 mt-5">
+
+                    <a
+                      href={`tel:${lead.phone}`}
+                      className="bg-green-600 text-white px-4 py-2 rounded-xl"
+                    >
+                      Call
+                    </a>
+
+                    <button
+                      onClick={() => markDone(lead)}
+                      className="bg-blue-600 text-white px-4 py-2 rounded-xl"
+                    >
+                      Mark Done
+                    </button>
+
+                  </div>
+
+                </div>
+
+              ))
+            ) : (
+              <p className="text-gray-500">
+                No urgent follow-ups
+              </p>
+            )}
+
+          </div>
+
+        </div>
+
+        {/* MASTER DAY LIST */}
+
+        <div className="bg-white rounded-2xl shadow p-6 mb-10">
+
+          <h2 className="text-2xl font-bold text-[#092E20] mb-6">
+            {selectedDay} Calling List
+          </h2>
+
+          <div className="grid md:grid-cols-2 gap-4">
+
+            {assignedLeads.length > 0 ? (
+              assignedLeads.map((lead) => (
 
                 <div
                   key={lead.id}
@@ -307,23 +355,15 @@ export default function CRMPage() {
                     {lead.name}
                   </h3>
 
-                  <p className="text-gray-600 mt-1">
-                    {lead.company}
-                  </p>
+                  <p>{lead.company}</p>
 
-                  <p className="mt-2">
-                    {lead.phone}
-                  </p>
+                  <p>{lead.phone}</p>
 
                   <p className="mt-2 text-sm text-gray-500">
                     {lead.industry}
                   </p>
 
-                  <p className="mt-2 text-sm">
-                    Follow-Up: {lead.followup}
-                  </p>
-
-                  <div className="flex gap-3 mt-5">
+                  <div className="flex flex-wrap gap-3 mt-5">
 
                     <a
                       href={`tel:${lead.phone}`}
@@ -341,14 +381,81 @@ export default function CRMPage() {
                       WhatsApp
                     </a>
 
+                    <button
+                      onClick={() =>
+                        setEditingLead(
+                          lead.id || null
+                        )
+                      }
+                      className="bg-yellow-500 text-white px-4 py-2 rounded-xl"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      onClick={() =>
+                        markDone(lead)
+                      }
+                      className="bg-blue-600 text-white px-4 py-2 rounded-xl"
+                    >
+                      Done
+                    </button>
+
                   </div>
+
+                  {editingLead === lead.id && (
+
+                    <div className="mt-5 space-y-3">
+
+                      <input
+                        type="date"
+                        value={lead.followup}
+                        onChange={(e) =>
+                          updateLeadField(
+                            lead.id,
+                            'followup',
+                            e.target.value
+                          )
+                        }
+                        className="border p-3 rounded-xl w-full"
+                      />
+
+                      <select
+                        value={lead.status}
+                        onChange={(e) =>
+                          updateLeadField(
+                            lead.id,
+                            'status',
+                            e.target.value
+                          )
+                        }
+                        className="border p-3 rounded-xl w-full"
+                      >
+                        <option>New</option>
+                        <option>Quotation Sent</option>
+                        <option>Follow Up</option>
+                        <option>Closed</option>
+                      </select>
+
+                      <button
+                        onClick={() =>
+                          updateLead(lead)
+                        }
+                        className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
+                      >
+                        Save Changes
+                      </button>
+
+                    </div>
+
+                  )}
 
                 </div>
 
               ))
             ) : (
               <p className="text-gray-500">
-                No leads scheduled for {selectedDay}
+                No assigned leads
               </p>
             )}
 
@@ -363,7 +470,9 @@ export default function CRMPage() {
           <input
             placeholder="Search Leads..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) =>
+              setSearch(e.target.value)
+            }
             className="w-full border p-3 rounded-xl"
           />
 
@@ -373,59 +482,82 @@ export default function CRMPage() {
 
         <div className="bg-white rounded-2xl shadow p-6 mb-10">
 
+          <h2 className="text-2xl font-bold text-[#092E20] mb-6">
+            Add New Lead
+          </h2>
+
           <div className="grid md:grid-cols-2 gap-4">
 
             <input
               placeholder="Customer Name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) =>
+                setName(e.target.value)
+              }
               className="border p-3 rounded-xl"
             />
 
             <input
               placeholder="Company Name"
               value={company}
-              onChange={(e) => setCompany(e.target.value)}
+              onChange={(e) =>
+                setCompany(e.target.value)
+              }
               className="border p-3 rounded-xl"
             />
 
             <input
               placeholder="Phone Number"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) =>
+                setPhone(e.target.value)
+              }
               className="border p-3 rounded-xl"
             />
 
             <input
               placeholder="Email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) =>
+                setEmail(e.target.value)
+              }
               className="border p-3 rounded-xl"
             />
 
             <input
               placeholder="Website"
               value={website}
-              onChange={(e) => setWebsite(e.target.value)}
+              onChange={(e) =>
+                setWebsite(e.target.value)
+              }
               className="border p-3 rounded-xl"
             />
 
             <input
               placeholder="Address"
               value={address}
-              onChange={(e) => setAddress(e.target.value)}
+              onChange={(e) =>
+                setAddress(e.target.value)
+              }
               className="border p-3 rounded-xl"
             />
 
             <select
               value={industry}
-              onChange={(e) => setIndustry(e.target.value)}
+              onChange={(e) =>
+                setIndustry(e.target.value)
+              }
               className="border p-3 rounded-xl"
             >
-              <option value="">Select Industry</option>
+              <option value="">
+                Select Industry
+              </option>
 
               {industries.map((item) => (
-                <option key={item} value={item}>
+                <option
+                  key={item}
+                  value={item}
+                >
                   {item}
                 </option>
               ))}
@@ -433,8 +565,24 @@ export default function CRMPage() {
             </select>
 
             <select
+              value={assignedDay}
+              onChange={(e) =>
+                setAssignedDay(e.target.value)
+              }
+              className="border p-3 rounded-xl"
+            >
+              {weekdays.map((day) => (
+                <option key={day} value={day}>
+                  Assign To {day}
+                </option>
+              ))}
+            </select>
+
+            <select
               value={status}
-              onChange={(e) => setStatus(e.target.value)}
+              onChange={(e) =>
+                setStatus(e.target.value)
+              }
               className="border p-3 rounded-xl"
             >
               <option>New</option>
@@ -446,7 +594,9 @@ export default function CRMPage() {
             <input
               type="date"
               value={followup}
-              onChange={(e) => setFollowup(e.target.value)}
+              onChange={(e) =>
+                setFollowup(e.target.value)
+              }
               className="border p-3 rounded-xl"
             />
 
