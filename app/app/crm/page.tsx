@@ -18,6 +18,10 @@ interface Lead {
   name: string;
   company: string;
   phone: string;
+  email?: string;
+  website?: string;
+  address?: string;
+  industry?: string;
   status: string;
   followup: string;
   notes?: string[];
@@ -30,6 +34,10 @@ export default function CRMPage() {
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [website, setWebsite] = useState('');
+  const [address, setAddress] = useState('');
+  const [industry, setIndustry] = useState('');
   const [status, setStatus] = useState('New');
   const [followup, setFollowup] = useState('');
   const [note, setNote] = useState('');
@@ -57,6 +65,10 @@ export default function CRMPage() {
       name,
       company,
       phone,
+      email,
+      website,
+      address,
+      industry,
       status,
       followup,
       notes: [],
@@ -65,6 +77,10 @@ export default function CRMPage() {
     setName('');
     setCompany('');
     setPhone('');
+    setEmail('');
+    setWebsite('');
+    setAddress('');
+    setIndustry('');
     setStatus('New');
     setFollowup('');
   };
@@ -92,7 +108,11 @@ export default function CRMPage() {
   const filteredLeads = leads.filter((lead) =>
     lead.name.toLowerCase().includes(search.toLowerCase()) ||
     lead.company.toLowerCase().includes(search.toLowerCase()) ||
-    lead.phone.includes(search)
+    lead.phone.includes(search) ||
+    (lead.email || '').toLowerCase().includes(search.toLowerCase()) ||
+    (lead.website || '').toLowerCase().includes(search.toLowerCase()) ||
+    (lead.address || '').toLowerCase().includes(search.toLowerCase()) ||
+    (lead.industry || '').toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -140,6 +160,34 @@ export default function CRMPage() {
               className="border p-3 rounded-xl"
             />
 
+            <input
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="border p-3 rounded-xl"
+            />
+
+            <input
+              placeholder="Website"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              className="border p-3 rounded-xl"
+            />
+
+            <input
+              placeholder="Address"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              className="border p-3 rounded-xl"
+            />
+
+            <input
+              placeholder="Industry"
+              value={industry}
+              onChange={(e) => setIndustry(e.target.value)}
+              className="border p-3 rounded-xl"
+            />
+
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
@@ -181,6 +229,7 @@ export default function CRMPage() {
               <div className="flex flex-col gap-4">
 
                 <div>
+
                   <h2 className="text-2xl font-semibold">
                     {lead.name}
                   </h2>
@@ -188,6 +237,36 @@ export default function CRMPage() {
                   <p>{lead.company}</p>
 
                   <p>{lead.phone}</p>
+
+                  {lead.email && (
+                    <p>Email: {lead.email}</p>
+                  )}
+
+                  {lead.website && (
+                    <p>
+                      Website:{' '}
+                      <a
+                        href={
+                          lead.website.startsWith('http')
+                            ? lead.website
+                            : `https://${lead.website}`
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 underline"
+                      >
+                        {lead.website}
+                      </a>
+                    </p>
+                  )}
+
+                  {lead.address && (
+                    <p>Address: {lead.address}</p>
+                  )}
+
+                  {lead.industry && (
+                    <p>Industry: {lead.industry}</p>
+                  )}
 
                   <p className="mt-2">
                     Status:
@@ -202,6 +281,7 @@ export default function CRMPage() {
                       {lead.followup || 'Not Set'}
                     </span>
                   </p>
+
                 </div>
 
                 <div className="flex flex-wrap gap-3">
@@ -216,6 +296,7 @@ export default function CRMPage() {
                   <a
                     href={`https://wa.me/91${lead.phone}`}
                     target="_blank"
+                    rel="noopener noreferrer"
                     className="bg-green-500 text-white px-4 py-2 rounded-xl"
                   >
                     WhatsApp
@@ -230,6 +311,7 @@ Sharing Vaishnavi Enterprise company profile:
 https://vaishnavienterprise.in/company-profile.pdf`
                     )}`}
                     target="_blank"
+                    rel="noopener noreferrer"
                     className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
                   >
                     Send Intro
@@ -239,9 +321,12 @@ https://vaishnavienterprise.in/company-profile.pdf`
                     href={`https://wa.me/91${lead.phone}?text=${encodeURIComponent(
                       `Hello ${lead.name},
 
-Sharing your quotation from Vaishnavi Enterprise. Download here: https://vaishnavienterprise.in/quotation-template.pdf`
+Sharing your quotation from Vaishnavi Enterprise. Download here:
+
+https://vaishnavienterprise.in/quotation-template.pdf`
                     )}`}
                     target="_blank"
+                    rel="noopener noreferrer"
                     className="bg-blue-600 text-white px-4 py-2 rounded-xl"
                   >
                     Send Quotation
