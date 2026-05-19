@@ -347,6 +347,416 @@ export default function CRMPage() {
 
         </div>
 
+        {/* WEEKDAY LOAD */}
+
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-10">
+
+          {weekdays.map((day) => (
+
+            <div
+              key={day}
+              className="bg-white rounded-2xl shadow p-4 text-center"
+            >
+
+              <h2 className="font-semibold text-gray-700">
+                {day}
+              </h2>
+
+              <p className="text-3xl font-bold mt-2 text-[#092E20]">
+                {getDayCount(day)}
+              </p>
+
+              <p className="text-sm text-gray-500 mt-1">
+                Calls
+              </p>
+
+            </div>
+
+          ))}
+
+        </div>
+
+        {/* OVERDUE ALERT */}
+
+        <div className="bg-red-100 border-2 border-red-400 rounded-2xl p-6 mb-10">
+
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+
+            <div>
+
+              <h2 className="text-3xl font-bold text-red-700">
+                Overdue Follow-Ups
+              </h2>
+
+              <p className="mt-2 text-red-600">
+                Missed callbacks requiring immediate action
+              </p>
+
+            </div>
+
+            <div className="text-right">
+
+              <p className="text-4xl font-bold text-red-700">
+                {overdueLeads.length}
+              </p>
+
+              <p className="text-red-600">
+                {overdueRate}% of total leads
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        {/* DAY SELECTOR */}
+
+        <div className="bg-white rounded-2xl shadow p-6 mb-8">
+
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+
+            <h2 className="text-3xl font-bold text-[#092E20]">
+              Calling Dashboard
+            </h2>
+
+            <select
+              value={selectedDay}
+              onChange={(e) =>
+                setSelectedDay(e.target.value)
+              }
+              className="border p-3 rounded-xl w-full md:w-64"
+            >
+              {weekdays.map((day) => (
+                <option key={day} value={day}>
+                  {day}
+                </option>
+              ))}
+            </select>
+
+          </div>
+
+        </div>
+
+        {/* FOLLOWUP QUEUE */}
+
+        <div className="bg-yellow-50 border border-yellow-300 rounded-2xl p-6 mb-10">
+
+          <h2 className="text-2xl font-bold text-yellow-700 mb-6">
+            Follow-Up Queue
+          </h2>
+
+          <div className="grid md:grid-cols-2 gap-4">
+
+            {followupLeads.length > 0 ? (
+              followupLeads.map((lead) => (
+
+                <div
+                  key={lead.id}
+                  className="bg-white rounded-2xl p-5 shadow"
+                >
+
+                  <h3 className="text-xl font-bold">
+                    {lead.name}
+                  </h3>
+
+                  <p>{lead.company}</p>
+
+                  <p>{lead.phone}</p>
+
+                  <p className="mt-2 text-yellow-700 font-semibold">
+                    Callback:
+                    {' '}
+                    {lead.followup}
+                  </p>
+
+                  <div className="flex flex-wrap gap-3 mt-5">
+
+                    <a
+                      href={`tel:${lead.phone}`}
+                      className="bg-green-600 text-white px-4 py-2 rounded-xl"
+                    >
+                      Call
+                    </a>
+
+                    <button
+                      onClick={() =>
+                        markDone(lead)
+                      }
+                      className="bg-blue-600 text-white px-4 py-2 rounded-xl"
+                    >
+                      Done
+                    </button>
+
+                  </div>
+
+                </div>
+
+              ))
+            ) : (
+              <p className="text-gray-500">
+                No follow-ups today
+              </p>
+            )}
+
+          </div>
+
+        </div>
+
+        {/* MASTER CALLING LIST */}
+
+        <div className="bg-white rounded-2xl shadow p-6 mb-10">
+
+          <h2 className="text-2xl font-bold text-[#092E20] mb-6">
+            {selectedDay} Calling List
+          </h2>
+
+          <div className="grid md:grid-cols-2 gap-4">
+
+            {assignedLeads.length > 0 ? (
+              assignedLeads.map((lead) => (
+
+                <div
+                  key={lead.id}
+                  className="bg-gray-50 rounded-2xl p-5 border"
+                >
+
+                  <h3 className="text-xl font-bold">
+                    {lead.name}
+                  </h3>
+
+                  <p>{lead.company}</p>
+
+                  <p>{lead.phone}</p>
+
+                  <p className="mt-2 text-sm text-gray-500">
+                    {lead.industry}
+                  </p>
+
+                  <div className="flex flex-wrap gap-3 mt-5">
+
+                    <a
+                      href={`tel:${lead.phone}`}
+                      className="bg-green-600 text-white px-4 py-2 rounded-xl"
+                    >
+                      Call
+                    </a>
+
+                    <button
+                      onClick={() =>
+                        setEditingLead(
+                          lead.id || null
+                        )
+                      }
+                      className="bg-yellow-500 text-white px-4 py-2 rounded-xl"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      onClick={() =>
+                        markDone(lead)
+                      }
+                      className="bg-blue-600 text-white px-4 py-2 rounded-xl"
+                    >
+                      Done
+                    </button>
+
+                  </div>
+
+                  {editingLead === lead.id && (
+
+                    <div className="mt-5 space-y-3">
+
+                      <input
+                        type="date"
+                        value={lead.followup}
+                        onChange={(e) =>
+                          updateLeadField(
+                            lead.id,
+                            'followup',
+                            e.target.value
+                          )
+                        }
+                        className="border p-3 rounded-xl w-full"
+                      />
+
+                      <select
+                        value={lead.status}
+                        onChange={(e) =>
+                          updateLeadField(
+                            lead.id,
+                            'status',
+                            e.target.value
+                          )
+                        }
+                        className="border p-3 rounded-xl w-full"
+                      >
+                        <option>New</option>
+                        <option>Quotation Sent</option>
+                        <option>Follow Up</option>
+                        <option>Closed</option>
+                      </select>
+
+                      <button
+                        onClick={() =>
+                          updateLead(lead)
+                        }
+                        className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
+                      >
+                        Save Changes
+                      </button>
+
+                    </div>
+
+                  )}
+
+                </div>
+
+              ))
+            ) : (
+              <p className="text-gray-500">
+                No assigned leads
+              </p>
+            )}
+
+          </div>
+
+        </div>
+
+        {/* ADD LEAD */}
+
+        <div className="bg-white rounded-2xl shadow p-6 mb-10">
+
+          <h2 className="text-2xl font-bold text-[#092E20] mb-6">
+            Add New Lead
+          </h2>
+
+          <div className="grid md:grid-cols-2 gap-4">
+
+            <input
+              placeholder="Customer Name"
+              value={name}
+              onChange={(e) =>
+                setName(e.target.value)
+              }
+              className="border p-3 rounded-xl"
+            />
+
+            <input
+              placeholder="Company Name"
+              value={company}
+              onChange={(e) =>
+                setCompany(e.target.value)
+              }
+              className="border p-3 rounded-xl"
+            />
+
+            <input
+              placeholder="Phone Number"
+              value={phone}
+              onChange={(e) =>
+                setPhone(e.target.value)
+              }
+              className="border p-3 rounded-xl"
+            />
+
+            <input
+              placeholder="Email"
+              value={email}
+              onChange={(e) =>
+                setEmail(e.target.value)
+              }
+              className="border p-3 rounded-xl"
+            />
+
+            <input
+              placeholder="Website"
+              value={website}
+              onChange={(e) =>
+                setWebsite(e.target.value)
+              }
+              className="border p-3 rounded-xl"
+            />
+
+            <input
+              placeholder="Address"
+              value={address}
+              onChange={(e) =>
+                setAddress(e.target.value)
+              }
+              className="border p-3 rounded-xl"
+            />
+
+            <select
+              value={industry}
+              onChange={(e) =>
+                setIndustry(e.target.value)
+              }
+              className="border p-3 rounded-xl"
+            >
+              <option value="">
+                Select Industry
+              </option>
+
+              {industries.map((item) => (
+                <option
+                  key={item}
+                  value={item}
+                >
+                  {item}
+                </option>
+              ))}
+
+            </select>
+
+            <select
+              value={assignedDay}
+              onChange={(e) =>
+                setAssignedDay(e.target.value)
+              }
+              className="border p-3 rounded-xl"
+            >
+              {weekdays.map((day) => (
+                <option key={day} value={day}>
+                  Assign To {day}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={status}
+              onChange={(e) =>
+                setStatus(e.target.value)
+              }
+              className="border p-3 rounded-xl"
+            >
+              <option>New</option>
+              <option>Quotation Sent</option>
+              <option>Follow Up</option>
+              <option>Closed</option>
+            </select>
+
+            <input
+              type="date"
+              value={followup}
+              onChange={(e) =>
+                setFollowup(e.target.value)
+              }
+              className="border p-3 rounded-xl"
+            />
+
+          </div>
+
+          <button
+            onClick={addLead}
+            className="mt-6 bg-[#092E20] text-white px-6 py-3 rounded-xl"
+          >
+            Add Lead
+          </button>
+
+        </div>
+
       </div>
 
     </div>
