@@ -178,6 +178,40 @@ export default function CRMPage() {
     (lead) => lead.status === 'Closed'
   ).length;
 
+  const today = new Date().toISOString().split('T')[0];
+
+  const overdueLeads = leads.filter(
+    (lead) =>
+      lead.followup &&
+      lead.followup < today &&
+      lead.status !== 'Closed'
+  ).length;
+
+  const todayFollowups = leads.filter(
+    (lead) =>
+      lead.followup === today &&
+      lead.status !== 'Closed'
+  ).length;
+
+  const getLeadCardColor = (lead: Lead) => {
+    if (
+      lead.followup &&
+      lead.followup < today &&
+      lead.status !== 'Closed'
+    ) {
+      return 'border-l-8 border-red-500 bg-red-50';
+    }
+
+    if (
+      lead.followup === today &&
+      lead.status !== 'Closed'
+    ) {
+      return 'border-l-8 border-yellow-500 bg-yellow-50';
+    }
+
+    return 'bg-white';
+  };
+
   return (
     <div className="min-h-screen bg-gray-100 p-6">
 
@@ -189,7 +223,7 @@ export default function CRMPage() {
 
         {/* DASHBOARD */}
 
-        <div className="grid md:grid-cols-5 gap-4 mb-8">
+        <div className="grid md:grid-cols-7 gap-4 mb-8">
 
           <div className="bg-white rounded-2xl shadow p-6">
             <h2 className="text-gray-500 text-sm">
@@ -238,6 +272,26 @@ export default function CRMPage() {
 
             <p className="text-3xl font-bold mt-2">
               {closedLeads}
+            </p>
+          </div>
+
+          <div className="bg-red-100 rounded-2xl shadow p-6">
+            <h2 className="text-red-700 text-sm font-semibold">
+              Overdue
+            </h2>
+
+            <p className="text-3xl font-bold mt-2 text-red-700">
+              {overdueLeads}
+            </p>
+          </div>
+
+          <div className="bg-yellow-100 rounded-2xl shadow p-6">
+            <h2 className="text-yellow-700 text-sm font-semibold">
+              Today
+            </h2>
+
+            <p className="text-3xl font-bold mt-2 text-yellow-700">
+              {todayFollowups}
             </p>
           </div>
 
@@ -350,8 +404,31 @@ export default function CRMPage() {
 
             <div
               key={lead.id}
-              className="bg-white rounded-2xl shadow p-6"
+              className={`rounded-2xl shadow p-6 ${getLeadCardColor(lead)}`}
             >
+
+              <div className="flex justify-between items-center mb-4">
+
+                <div className="flex gap-2 flex-wrap">
+
+                  {lead.followup &&
+                    lead.followup < today &&
+                    lead.status !== 'Closed' && (
+                      <span className="bg-red-600 text-white px-3 py-1 rounded-full text-sm">
+                        Overdue Follow-Up
+                      </span>
+                    )}
+
+                  {lead.followup === today &&
+                    lead.status !== 'Closed' && (
+                      <span className="bg-yellow-500 text-white px-3 py-1 rounded-full text-sm">
+                        Follow-Up Today
+                      </span>
+                    )}
+
+                </div>
+
+              </div>
 
               <div className="grid md:grid-cols-2 gap-4">
 
