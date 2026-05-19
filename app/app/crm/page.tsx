@@ -76,7 +76,6 @@ export default function CRMPage() {
     useState('Monday');
   const [status, setStatus] = useState('New');
   const [followup, setFollowup] = useState('');
-  const [note, setNote] = useState('');
 
   const [editingLead, setEditingLead] =
     useState<string | null>(null);
@@ -128,12 +127,6 @@ export default function CRMPage() {
     setFollowup('');
   };
 
-  const deleteLead = async (id?: string) => {
-    if (!id) return;
-
-    await deleteDoc(doc(db, 'leads', id));
-  };
-
   const markDone = async (lead: Lead) => {
     if (!lead.id) return;
 
@@ -174,6 +167,8 @@ export default function CRMPage() {
     });
   };
 
+  const today = new Date();
+
   const assignedLeads = leads.filter(
     (lead) =>
       lead.assignedDay === selectedDay &&
@@ -186,15 +181,18 @@ export default function CRMPage() {
       lead.status !== 'Closed'
   );
 
-  const filteredLeads = leads.filter((lead) =>
-    lead.name
-      .toLowerCase()
-      .includes(search.toLowerCase()) ||
-    lead.company
-      .toLowerCase()
-      .includes(search.toLowerCase()) ||
-    lead.phone.includes(search)
-  );
+  /* OVERDUE FOLLOWUPS */
+
+  const overdueLeads = leads.filter((lead) => {
+    if (!lead.followup) return false;
+
+    const followupDate = new Date(lead.followup);
+
+    return (
+      followupDate < today &&
+      lead.status !== 'Closed'
+    );
+  });
 
   const getDayCount = (day: string) => {
     return leads.filter(
@@ -242,6 +240,71 @@ export default function CRMPage() {
 
         </div>
 
+        {/* OVERDUE FOLLOWUPS */}
+
+        <div className="bg-red-100 border-2 border-red-400 rounded-2xl p-6 mb-10">
+
+          <h2 className="text-3xl font-bold text-red-700 mb-6">
+            Missed / Overdue Follow-Ups
+          </h2>
+
+          <div className="grid md:grid-cols-2 gap-4">
+
+            {overdueLeads.length > 0 ? (
+              overdueLeads.map((lead) => (
+
+                <div
+                  key={lead.id}
+                  className="bg-white border-2 border-red-500 rounded-2xl p-5 shadow"
+                >
+
+                  <h3 className="text-xl font-bold text-red-700">
+                    {lead.name}
+                  </h3>
+
+                  <p>{lead.company}</p>
+
+                  <p>{lead.phone}</p>
+
+                  <p className="mt-3 text-red-600 font-semibold">
+                    Missed Follow-Up:
+                    {' '}
+                    {lead.followup}
+                  </p>
+
+                  <div className="flex flex-wrap gap-3 mt-5">
+
+                    <a
+                      href={`tel:${lead.phone}`}
+                      className="bg-red-600 text-white px-4 py-2 rounded-xl"
+                    >
+                      Call Now
+                    </a>
+
+                    <button
+                      onClick={() =>
+                        markDone(lead)
+                      }
+                      className="bg-blue-600 text-white px-4 py-2 rounded-xl"
+                    >
+                      Mark Done
+                    </button>
+
+                  </div>
+
+                </div>
+
+              ))
+            ) : (
+              <p className="text-gray-600">
+                No overdue follow-ups
+              </p>
+            )}
+
+          </div>
+
+        </div>
+
         {/* DAY SELECTOR */}
 
         <div className="bg-white rounded-2xl shadow p-6 mb-8">
@@ -270,12 +333,12 @@ export default function CRMPage() {
 
         </div>
 
-        {/* FOLLOW-UP QUEUE */}
+        {/* FOLLOWUP QUEUE */}
 
-        <div className="bg-red-50 border border-red-200 rounded-2xl p-6 mb-10">
+        <div className="bg-yellow-50 border border-yellow-300 rounded-2xl p-6 mb-10">
 
-          <h2 className="text-2xl font-bold text-red-700 mb-6">
-            Urgent Follow-Ups
+          <h2 className="text-2xl font-bold text-yellow-700 mb-6">
+            Follow-Up Queue
           </h2>
 
           <div className="grid md:grid-cols-2 gap-4">
@@ -296,8 +359,8 @@ export default function CRMPage() {
 
                   <p>{lead.phone}</p>
 
-                  <p className="mt-2 text-red-600 text-sm">
-                    Follow-Up:
+                  <p className="mt-2 text-yellow-700 font-semibold">
+                    Callback:
                     {' '}
                     {lead.followup}
                   </p>
@@ -312,10 +375,12 @@ export default function CRMPage() {
                     </a>
 
                     <button
-                      onClick={() => markDone(lead)}
+                      onClick={() =>
+                        markDone(lead)
+                      }
                       className="bg-blue-600 text-white px-4 py-2 rounded-xl"
                     >
-                      Mark Done
+                      Done
                     </button>
 
                   </div>
@@ -325,7 +390,7 @@ export default function CRMPage() {
               ))
             ) : (
               <p className="text-gray-500">
-                No urgent follow-ups
+                No follow-ups today
               </p>
             )}
 
@@ -333,7 +398,7 @@ export default function CRMPage() {
 
         </div>
 
-        {/* MASTER DAY LIST */}
+        {/* MASTER CALLING LIST */}
 
         <div className="bg-white rounded-2xl shadow p-6 mb-10">
 
@@ -390,15 +455,6 @@ export default function CRMPage() {
                       className="bg-yellow-500 text-white px-4 py-2 rounded-xl"
                     >
                       Edit
-                    </button>
-
-                    <button
-                      onClick={() =>
-                        markDone(lead)
-                      }
-                      className="bg-blue-600 text-white px-4 py-2 rounded-xl"
-                    >
-                      Done
                     </button>
 
                   </div>
@@ -460,21 +516,6 @@ export default function CRMPage() {
             )}
 
           </div>
-
-        </div>
-
-        {/* SEARCH */}
-
-        <div className="bg-white rounded-2xl shadow p-6 mb-6">
-
-          <input
-            placeholder="Search Leads..."
-            value={search}
-            onChange={(e) =>
-              setSearch(e.target.value)
-            }
-            className="w-full border p-3 rounded-xl"
-          />
 
         </div>
 
