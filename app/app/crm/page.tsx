@@ -9,6 +9,7 @@ import {
   deleteDoc,
   doc,
   updateDoc,
+  setDoc,
 } from 'firebase/firestore';
 
 import { db } from '@/lib/firebase';
@@ -41,6 +42,8 @@ export default function CRMPage() {
   const [status, setStatus] = useState('New');
   const [followup, setFollowup] = useState('');
   const [note, setNote] = useState('');
+
+  const [editingLead, setEditingLead] = useState<string | null>(null);
 
   useEffect(() => {
     const unsubscribe = onSnapshot(
@@ -89,6 +92,14 @@ export default function CRMPage() {
     if (!id) return;
 
     await deleteDoc(doc(db, 'leads', id));
+  };
+
+  const updateLead = async (lead: Lead) => {
+    if (!lead.id) return;
+
+    await setDoc(doc(db, 'leads', lead.id), lead);
+
+    setEditingLead(null);
   };
 
   const addNote = async (lead: Lead) => {
@@ -230,9 +241,29 @@ export default function CRMPage() {
 
                 <div>
 
-                  <h2 className="text-2xl font-semibold">
-                    {lead.name}
-                  </h2>
+                  {editingLead === lead.id ? (
+
+                    <input
+                      value={lead.name}
+                      onChange={(e) => {
+                        setLeads((prev) =>
+                          prev.map((l) =>
+                            l.id === lead.id
+                              ? { ...l, name: e.target.value }
+                              : l
+                          )
+                        );
+                      }}
+                      className="border p-2 rounded-xl w-full"
+                    />
+
+                  ) : (
+
+                    <h2 className="text-2xl font-semibold">
+                      {lead.name}
+                    </h2>
+
+                  )}
 
                   <p>{lead.company}</p>
 
@@ -331,6 +362,26 @@ https://vaishnavienterprise.in/quotation-template.pdf`
                   >
                     Send Quotation
                   </a>
+
+                  {editingLead === lead.id ? (
+
+                    <button
+                      onClick={() => updateLead(lead)}
+                      className="bg-blue-600 text-white px-4 py-2 rounded-xl"
+                    >
+                      Save
+                    </button>
+
+                  ) : (
+
+                    <button
+                      onClick={() => setEditingLead(lead.id || null)}
+                      className="bg-yellow-500 text-white px-4 py-2 rounded-xl"
+                    >
+                      Edit
+                    </button>
+
+                  )}
 
                   <button
                     onClick={() => deleteLead(lead.id)}
