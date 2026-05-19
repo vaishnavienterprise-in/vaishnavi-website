@@ -204,11 +204,13 @@ export default function CRMPage() {
                   </a>
 
                   <a
-                    href={`https://wa.me/91${lead.phone}?text=Hello ${lead.name},
+                    href={`https://wa.me/91${lead.phone}?text=${encodeURIComponent(
+                      `Hello ${lead.name},
 
-Sharing Vaishnavi Enterprise company profile.
+Sharing Vaishnavi Enterprise company profile:
 
-https://vaishnavienterprise.in/company-profile.pdf`}
+https://vaishnavienterprise.in/company-profile.pdf`
+                    )}`}
                     target="_blank"
                     className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
                   >
@@ -216,11 +218,13 @@ https://vaishnavienterprise.in/company-profile.pdf`}
                   </a>
 
                   <a
-                    href={`https://wa.me/91${lead.phone}?text=Hello ${lead.name},
+                    href={`https://wa.me/91${lead.phone}?text=${encodeURIComponent(
+                      `Hello ${lead.name},
 
-Sharing your quotation format from Vaishnavi Enterprise.
+Sharing your quotation from Vaishnavi Enterprise:
 
-https://vaishnavienterprise.in/quotation-template.pdf`}
+https://vaishnavienterprise.in/quotation-template.pdf`
+                    )}`}
                     target="_blank"
                     className="bg-blue-600 text-white px-4 py-2 rounded-xl"
                   >
