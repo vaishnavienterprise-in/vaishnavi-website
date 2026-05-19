@@ -80,6 +80,9 @@ export default function CRMPage() {
   const [editingLead, setEditingLead] =
     useState<string | null>(null);
 
+  const [expandedLead, setExpandedLead] =
+    useState<string | null>(null);
+
   useEffect(() => {
     const unsubscribe = onSnapshot(
       collection(db, 'leads'),
@@ -465,9 +468,7 @@ export default function CRMPage() {
                   <p>{lead.phone}</p>
 
                   <p className="mt-2 text-yellow-700 font-semibold">
-                    Callback:
-                    {' '}
-                    {lead.followup}
+                    Callback: {lead.followup}
                   </p>
 
                   <div className="flex flex-wrap gap-3 mt-5">
@@ -481,6 +482,19 @@ export default function CRMPage() {
 
                     <button
                       onClick={() =>
+                        setExpandedLead(
+                          expandedLead === lead.id
+                            ? null
+                            : lead.id || null
+                        )
+                      }
+                      className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
+                    >
+                      View Details
+                    </button>
+
+                    <button
+                      onClick={() =>
                         markDone(lead)
                       }
                       className="bg-blue-600 text-white px-4 py-2 rounded-xl"
@@ -489,6 +503,56 @@ export default function CRMPage() {
                     </button>
 
                   </div>
+
+                  {expandedLead === lead.id && (
+
+                    <div className="mt-5 bg-gray-100 rounded-2xl p-5 space-y-3">
+
+                      <p>
+                        <span className="font-bold">
+                          Email:
+                        </span>{' '}
+                        {lead.email || 'Not Added'}
+                      </p>
+
+                      <p>
+                        <span className="font-bold">
+                          Website:
+                        </span>{' '}
+                        {lead.website || 'Not Added'}
+                      </p>
+
+                      <p>
+                        <span className="font-bold">
+                          Address:
+                        </span>{' '}
+                        {lead.address || 'Not Added'}
+                      </p>
+
+                      <p>
+                        <span className="font-bold">
+                          Industry:
+                        </span>{' '}
+                        {lead.industry || 'Not Added'}
+                      </p>
+
+                      <p>
+                        <span className="font-bold">
+                          Assigned Day:
+                        </span>{' '}
+                        {lead.assignedDay || 'Not Assigned'}
+                      </p>
+
+                      <p>
+                        <span className="font-bold">
+                          Status:
+                        </span>{' '}
+                        {lead.status}
+                      </p>
+
+                    </div>
+
+                  )}
 
                 </div>
 
@@ -544,6 +608,19 @@ export default function CRMPage() {
 
                     <button
                       onClick={() =>
+                        setExpandedLead(
+                          expandedLead === lead.id
+                            ? null
+                            : lead.id || null
+                        )
+                      }
+                      className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
+                    >
+                      View Details
+                    </button>
+
+                    <button
+                      onClick={() =>
                         setEditingLead(
                           lead.id || null
                         )
@@ -564,48 +641,51 @@ export default function CRMPage() {
 
                   </div>
 
-                  {editingLead === lead.id && (
+                  {expandedLead === lead.id && (
 
-                    <div className="mt-5 space-y-3">
+                    <div className="mt-5 bg-white rounded-2xl p-5 border space-y-3">
 
-                      <input
-                        type="date"
-                        value={lead.followup}
-                        onChange={(e) =>
-                          updateLeadField(
-                            lead.id,
-                            'followup',
-                            e.target.value
-                          )
-                        }
-                        className="border p-3 rounded-xl w-full"
-                      />
+                      <p>
+                        <span className="font-bold">
+                          Email:
+                        </span>{' '}
+                        {lead.email || 'Not Added'}
+                      </p>
 
-                      <select
-                        value={lead.status}
-                        onChange={(e) =>
-                          updateLeadField(
-                            lead.id,
-                            'status',
-                            e.target.value
-                          )
-                        }
-                        className="border p-3 rounded-xl w-full"
-                      >
-                        <option>New</option>
-                        <option>Quotation Sent</option>
-                        <option>Follow Up</option>
-                        <option>Closed</option>
-                      </select>
+                      <p>
+                        <span className="font-bold">
+                          Website:
+                        </span>{' '}
+                        {lead.website || 'Not Added'}
+                      </p>
 
-                      <button
-                        onClick={() =>
-                          updateLead(lead)
-                        }
-                        className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
-                      >
-                        Save Changes
-                      </button>
+                      <p>
+                        <span className="font-bold">
+                          Address:
+                        </span>{' '}
+                        {lead.address || 'Not Added'}
+                      </p>
+
+                      <p>
+                        <span className="font-bold">
+                          Industry:
+                        </span>{' '}
+                        {lead.industry || 'Not Added'}
+                      </p>
+
+                      <p>
+                        <span className="font-bold">
+                          Assigned Day:
+                        </span>{' '}
+                        {lead.assignedDay}
+                      </p>
+
+                      <p>
+                        <span className="font-bold">
+                          Follow-Up:
+                        </span>{' '}
+                        {lead.followup || 'Not Set'}
+                      </p>
 
                     </div>
 
