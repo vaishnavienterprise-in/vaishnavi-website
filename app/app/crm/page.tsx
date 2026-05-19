@@ -204,11 +204,27 @@ export default function CRMPage() {
                   </a>
 
                   <a
-                    href={`https://wa.me/91${lead.phone}?text=Hello ${lead.name}, sharing Vaishnavi Enterprise company introduction.`}
+                    href={`https://wa.me/91${lead.phone}?text=Hello ${lead.name},
+
+Sharing Vaishnavi Enterprise company profile.
+
+https://vaishnavienterprise.in/company-profile.pdf`}
                     target="_blank"
                     className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
                   >
                     Send Intro
+                  </a>
+
+                  <a
+                    href={`https://wa.me/91${lead.phone}?text=Hello ${lead.name},
+
+Sharing your quotation format from Vaishnavi Enterprise.
+
+https://vaishnavienterprise.in/quotation-template.pdf`}
+                    target="_blank"
+                    className="bg-blue-600 text-white px-4 py-2 rounded-xl"
+                  >
+                    Send Quotation
                   </a>
 
                   <button
