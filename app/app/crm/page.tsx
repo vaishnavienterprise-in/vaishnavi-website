@@ -9,6 +9,7 @@ import {
   doc,
   updateDoc,
   setDoc,
+  deleteDoc,
 } from 'firebase/firestore';
 
 import { db } from '@/lib/firebase';
@@ -59,11 +60,19 @@ const weekdays = [
 
 export default function CRMPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
+  const [search, setSearch] = useState('');
+
   const [selectedDay, setSelectedDay] =
     useState('Monday');
 
   const [selectedIndustry, setSelectedIndustry] =
     useState('');
+
+  const [expandedLead, setExpandedLead] =
+    useState<string | null>(null);
+
+  const [editingLead, setEditingLead] =
+    useState<string | null>(null);
 
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
@@ -74,14 +83,10 @@ export default function CRMPage() {
   const [industry, setIndustry] = useState('');
   const [assignedDay, setAssignedDay] =
     useState('Monday');
+
   const [status, setStatus] = useState('New');
+
   const [followup, setFollowup] = useState('');
-
-  const [editingLead, setEditingLead] =
-    useState<string | null>(null);
-
-  const [expandedLead, setExpandedLead] =
-    useState<string | null>(null);
 
   useEffect(() => {
     const unsubscribe = onSnapshot(
@@ -128,6 +133,12 @@ export default function CRMPage() {
     setAssignedDay('Monday');
     setStatus('New');
     setFollowup('');
+  };
+
+  const deleteLead = async (id?: string) => {
+    if (!id) return;
+
+    await deleteDoc(doc(db, 'leads', id));
   };
 
   const markDone = async (lead: Lead) => {
@@ -508,47 +519,12 @@ export default function CRMPage() {
 
                     <div className="mt-5 bg-gray-100 rounded-2xl p-5 space-y-3">
 
-                      <p>
-                        <span className="font-bold">
-                          Email:
-                        </span>{' '}
-                        {lead.email || 'Not Added'}
-                      </p>
-
-                      <p>
-                        <span className="font-bold">
-                          Website:
-                        </span>{' '}
-                        {lead.website || 'Not Added'}
-                      </p>
-
-                      <p>
-                        <span className="font-bold">
-                          Address:
-                        </span>{' '}
-                        {lead.address || 'Not Added'}
-                      </p>
-
-                      <p>
-                        <span className="font-bold">
-                          Industry:
-                        </span>{' '}
-                        {lead.industry || 'Not Added'}
-                      </p>
-
-                      <p>
-                        <span className="font-bold">
-                          Assigned Day:
-                        </span>{' '}
-                        {lead.assignedDay || 'Not Assigned'}
-                      </p>
-
-                      <p>
-                        <span className="font-bold">
-                          Status:
-                        </span>{' '}
-                        {lead.status}
-                      </p>
+                      <p><strong>Email:</strong> {lead.email || 'Not Added'}</p>
+                      <p><strong>Website:</strong> {lead.website || 'Not Added'}</p>
+                      <p><strong>Address:</strong> {lead.address || 'Not Added'}</p>
+                      <p><strong>Industry:</strong> {lead.industry || 'Not Added'}</p>
+                      <p><strong>Assigned Day:</strong> {lead.assignedDay || 'Not Assigned'}</p>
+                      <p><strong>Status:</strong> {lead.status}</p>
 
                     </div>
 
@@ -645,47 +621,12 @@ export default function CRMPage() {
 
                     <div className="mt-5 bg-white rounded-2xl p-5 border space-y-3">
 
-                      <p>
-                        <span className="font-bold">
-                          Email:
-                        </span>{' '}
-                        {lead.email || 'Not Added'}
-                      </p>
-
-                      <p>
-                        <span className="font-bold">
-                          Website:
-                        </span>{' '}
-                        {lead.website || 'Not Added'}
-                      </p>
-
-                      <p>
-                        <span className="font-bold">
-                          Address:
-                        </span>{' '}
-                        {lead.address || 'Not Added'}
-                      </p>
-
-                      <p>
-                        <span className="font-bold">
-                          Industry:
-                        </span>{' '}
-                        {lead.industry || 'Not Added'}
-                      </p>
-
-                      <p>
-                        <span className="font-bold">
-                          Assigned Day:
-                        </span>{' '}
-                        {lead.assignedDay}
-                      </p>
-
-                      <p>
-                        <span className="font-bold">
-                          Follow-Up:
-                        </span>{' '}
-                        {lead.followup || 'Not Set'}
-                      </p>
+                      <p><strong>Email:</strong> {lead.email || 'Not Added'}</p>
+                      <p><strong>Website:</strong> {lead.website || 'Not Added'}</p>
+                      <p><strong>Address:</strong> {lead.address || 'Not Added'}</p>
+                      <p><strong>Industry:</strong> {lead.industry || 'Not Added'}</p>
+                      <p><strong>Assigned Day:</strong> {lead.assignedDay}</p>
+                      <p><strong>Follow-Up:</strong> {lead.followup || 'Not Set'}</p>
 
                     </div>
 
@@ -834,6 +775,253 @@ export default function CRMPage() {
           >
             Add Lead
           </button>
+
+        </div>
+
+        {/* ALL LEADS DATABASE */}
+
+        <div className="bg-white rounded-2xl shadow p-6 mb-10">
+
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+
+            <h2 className="text-2xl font-bold text-[#092E20]">
+              All Leads Database
+            </h2>
+
+            <input
+              placeholder="Search all leads..."
+              value={search}
+              onChange={(e) =>
+                setSearch(e.target.value)
+              }
+              className="border p-3 rounded-xl w-full md:w-80"
+            />
+
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+
+            {leads
+              .filter((lead) =>
+                lead.name
+                  .toLowerCase()
+                  .includes(search.toLowerCase()) ||
+                lead.company
+                  .toLowerCase()
+                  .includes(search.toLowerCase()) ||
+                lead.phone.includes(search)
+              )
+              .map((lead) => (
+
+                <div
+                  key={lead.id}
+                  className="bg-gray-50 rounded-2xl p-5 border"
+                >
+
+                  <h3 className="text-xl font-bold">
+                    {lead.name}
+                  </h3>
+
+                  <p>{lead.company}</p>
+
+                  <p>{lead.phone}</p>
+
+                  <p className="text-sm text-gray-500 mt-1">
+                    {lead.industry}
+                  </p>
+
+                  <div className="flex flex-wrap gap-3 mt-5">
+
+                    <a
+                      href={`tel:${lead.phone}`}
+                      className="bg-green-600 text-white px-4 py-2 rounded-xl"
+                    >
+                      Call
+                    </a>
+
+                    <a
+                      href={`https://wa.me/91${lead.phone}`}
+                      target="_blank"
+                      className="bg-green-500 text-white px-4 py-2 rounded-xl"
+                    >
+                      WhatsApp
+                    </a>
+
+                    <button
+                      onClick={() =>
+                        setExpandedLead(
+                          expandedLead === lead.id
+                            ? null
+                            : lead.id || null
+                        )
+                      }
+                      className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
+                    >
+                      View Details
+                    </button>
+
+                    <button
+                      onClick={() =>
+                        setEditingLead(
+                          lead.id || null
+                        )
+                      }
+                      className="bg-yellow-500 text-white px-4 py-2 rounded-xl"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      onClick={() =>
+                        deleteLead(lead.id)
+                      }
+                      className="bg-red-600 text-white px-4 py-2 rounded-xl"
+                    >
+                      Delete
+                    </button>
+
+                  </div>
+
+                  {expandedLead === lead.id && (
+
+                    <div className="bg-white rounded-2xl p-5 border mt-3 space-y-3">
+
+                      <p><strong>Email:</strong> {lead.email || 'Not Added'}</p>
+                      <p><strong>Website:</strong> {lead.website || 'Not Added'}</p>
+                      <p><strong>Address:</strong> {lead.address || 'Not Added'}</p>
+                      <p><strong>Industry:</strong> {lead.industry || 'Not Added'}</p>
+                      <p><strong>Assigned Day:</strong> {lead.assignedDay || 'Not Assigned'}</p>
+                      <p><strong>Status:</strong> {lead.status}</p>
+                      <p><strong>Follow-Up:</strong> {lead.followup || 'Not Set'}</p>
+
+                    </div>
+
+                  )}
+
+                  {editingLead === lead.id && (
+
+                    <div className="bg-white rounded-2xl p-5 border mt-3 space-y-3">
+
+                      <input
+                        value={lead.name}
+                        onChange={(e) =>
+                          updateLeadField(
+                            lead.id,
+                            'name',
+                            e.target.value
+                          )
+                        }
+                        className="border p-3 rounded-xl w-full"
+                      />
+
+                      <input
+                        value={lead.company}
+                        onChange={(e) =>
+                          updateLeadField(
+                            lead.id,
+                            'company',
+                            e.target.value
+                          )
+                        }
+                        className="border p-3 rounded-xl w-full"
+                      />
+
+                      <input
+                        value={lead.phone}
+                        onChange={(e) =>
+                          updateLeadField(
+                            lead.id,
+                            'phone',
+                            e.target.value
+                          )
+                        }
+                        className="border p-3 rounded-xl w-full"
+                      />
+
+                      <input
+                        value={lead.email || ''}
+                        onChange={(e) =>
+                          updateLeadField(
+                            lead.id,
+                            'email',
+                            e.target.value
+                          )
+                        }
+                        className="border p-3 rounded-xl w-full"
+                      />
+
+                      <input
+                        value={lead.website || ''}
+                        onChange={(e) =>
+                          updateLeadField(
+                            lead.id,
+                            'website',
+                            e.target.value
+                          )
+                        }
+                        className="border p-3 rounded-xl w-full"
+                      />
+
+                      <input
+                        value={lead.address || ''}
+                        onChange={(e) =>
+                          updateLeadField(
+                            lead.id,
+                            'address',
+                            e.target.value
+                          )
+                        }
+                        className="border p-3 rounded-xl w-full"
+                      />
+
+                      <input
+                        type="date"
+                        value={lead.followup}
+                        onChange={(e) =>
+                          updateLeadField(
+                            lead.id,
+                            'followup',
+                            e.target.value
+                          )
+                        }
+                        className="border p-3 rounded-xl w-full"
+                      />
+
+                      <select
+                        value={lead.status}
+                        onChange={(e) =>
+                          updateLeadField(
+                            lead.id,
+                            'status',
+                            e.target.value
+                          )
+                        }
+                        className="border p-3 rounded-xl w-full"
+                      >
+                        <option>New</option>
+                        <option>Quotation Sent</option>
+                        <option>Follow Up</option>
+                        <option>Closed</option>
+                      </select>
+
+                      <button
+                        onClick={() =>
+                          updateLead(lead)
+                        }
+                        className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
+                      >
+                        Save Changes
+                      </button>
+
+                    </div>
+
+                  )}
+
+                </div>
+
+              ))}
+
+          </div>
 
         </div>
 
