@@ -8,6 +8,7 @@ import {
   onSnapshot,
   deleteDoc,
   doc,
+  updateDoc,
 } from 'firebase/firestore';
 
 import { db } from '@/lib/firebase';
@@ -19,6 +20,7 @@ interface Lead {
   phone: string;
   status: string;
   followup: string;
+  notes?: string[];
 }
 
 export default function CRMPage() {
@@ -30,6 +32,7 @@ export default function CRMPage() {
   const [phone, setPhone] = useState('');
   const [status, setStatus] = useState('New');
   const [followup, setFollowup] = useState('');
+  const [note, setNote] = useState('');
 
   useEffect(() => {
     const unsubscribe = onSnapshot(
@@ -56,6 +59,7 @@ export default function CRMPage() {
       phone,
       status,
       followup,
+      notes: [],
     });
 
     setName('');
@@ -69,6 +73,20 @@ export default function CRMPage() {
     if (!id) return;
 
     await deleteDoc(doc(db, 'leads', id));
+  };
+
+  const addNote = async (lead: Lead) => {
+    if (!note || !lead.id) return;
+
+    const currentNotes = lead.notes || [];
+
+    const newNote = `${new Date().toLocaleDateString()} - ${note}`;
+
+    await updateDoc(doc(db, 'leads', lead.id), {
+      notes: [...currentNotes, newNote],
+    });
+
+    setNote('');
   };
 
   const filteredLeads = leads.filter((lead) =>
@@ -160,7 +178,7 @@ export default function CRMPage() {
               className="bg-white rounded-2xl shadow p-6"
             >
 
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div className="flex flex-col gap-4">
 
                 <div>
                   <h2 className="text-2xl font-semibold">
@@ -235,6 +253,51 @@ Sharing your quotation from Vaishnavi Enterprise. Download here: https://vaishna
                   >
                     Delete
                   </button>
+
+                </div>
+
+                <div className="border-t pt-4">
+
+                  <h3 className="font-bold mb-3">
+                    Notes History
+                  </h3>
+
+                  <div className="space-y-2 mb-4">
+
+                    {lead.notes && lead.notes.length > 0 ? (
+                      lead.notes.map((n, index) => (
+                        <div
+                          key={index}
+                          className="bg-gray-100 p-3 rounded-xl text-sm"
+                        >
+                          {n}
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-gray-500">
+                        No notes added
+                      </p>
+                    )}
+
+                  </div>
+
+                  <div className="flex gap-3">
+
+                    <input
+                      placeholder="Add call notes..."
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      className="flex-1 border p-3 rounded-xl"
+                    />
+
+                    <button
+                      onClick={() => addNote(lead)}
+                      className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
+                    >
+                      Save Note
+                    </button>
+
+                  </div>
 
                 </div>
 
