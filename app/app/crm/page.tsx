@@ -221,9 +221,7 @@ https://vaishnavienterprise.in/company-profile.pdf`
                     href={`https://wa.me/91${lead.phone}?text=${encodeURIComponent(
                       `Hello ${lead.name},
 
-Sharing your quotation from Vaishnavi Enterprise:
-
-https://vaishnavienterprise.in/quotation-template.pdf`
+Sharing your quotation from Vaishnavi Enterprise. Download here: https://vaishnavienterprise.in/quotation-template.pdf
                     )}`}
                     target="_blank"
                     className="bg-blue-600 text-white px-4 py-2 rounded-xl"
