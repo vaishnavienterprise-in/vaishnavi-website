@@ -6,7 +6,6 @@ import {
   collection,
   addDoc,
   onSnapshot,
-  deleteDoc,
   doc,
   updateDoc,
   setDoc,
@@ -60,8 +59,6 @@ const weekdays = [
 
 export default function CRMPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
-  const [search, setSearch] = useState('');
-
   const [selectedDay, setSelectedDay] =
     useState('Monday');
 
@@ -181,8 +178,6 @@ export default function CRMPage() {
       lead.status !== 'Closed'
   );
 
-  /* OVERDUE FOLLOWUPS */
-
   const overdueLeads = leads.filter((lead) => {
     if (!lead.followup) return false;
 
@@ -202,6 +197,39 @@ export default function CRMPage() {
     ).length;
   };
 
+  /* ANALYTICS */
+
+  const totalLeads = leads.length;
+
+  const closedLeads = leads.filter(
+    (lead) => lead.status === 'Closed'
+  ).length;
+
+  const activeLeads = leads.filter(
+    (lead) => lead.status !== 'Closed'
+  ).length;
+
+  const quotationSent = leads.filter(
+    (lead) => lead.status === 'Quotation Sent'
+  ).length;
+
+  const followupPending = leads.filter(
+    (lead) => lead.status === 'Follow Up'
+  ).length;
+
+  const conversionRate =
+    totalLeads > 0
+      ? ((closedLeads / totalLeads) * 100).toFixed(1)
+      : 0;
+
+  const overdueRate =
+    totalLeads > 0
+      ? (
+          (overdueLeads.length / totalLeads) *
+          100
+        ).toFixed(1)
+      : 0;
+
   return (
     <div className="min-h-screen bg-gray-100 p-6">
 
@@ -211,9 +239,112 @@ export default function CRMPage() {
           Vaishnavi Enterprise CRM
         </h1>
 
-        {/* DAY COUNTS */}
+        {/* ANALYTICS DASHBOARD */}
 
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-8">
+        <div className="grid md:grid-cols-3 lg:grid-cols-6 gap-4 mb-10">
+
+          <div className="bg-white rounded-2xl shadow p-5">
+            <h2 className="text-sm text-gray-500">
+              Total Leads
+            </h2>
+
+            <p className="text-3xl font-bold mt-2">
+              {totalLeads}
+            </p>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow p-5">
+            <h2 className="text-sm text-gray-500">
+              Active Leads
+            </h2>
+
+            <p className="text-3xl font-bold mt-2">
+              {activeLeads}
+            </p>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow p-5">
+            <h2 className="text-sm text-gray-500">
+              Closed Deals
+            </h2>
+
+            <p className="text-3xl font-bold mt-2">
+              {closedLeads}
+            </p>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow p-5">
+            <h2 className="text-sm text-gray-500">
+              Quotations Sent
+            </h2>
+
+            <p className="text-3xl font-bold mt-2">
+              {quotationSent}
+            </p>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow p-5">
+            <h2 className="text-sm text-gray-500">
+              Follow-Ups Pending
+            </h2>
+
+            <p className="text-3xl font-bold mt-2">
+              {followupPending}
+            </p>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow p-5">
+            <h2 className="text-sm text-gray-500">
+              Conversion Rate
+            </h2>
+
+            <p className="text-3xl font-bold mt-2">
+              {conversionRate}%
+            </p>
+          </div>
+
+        </div>
+
+        {/* INDUSTRY ANALYTICS */}
+
+        <div className="bg-white rounded-2xl shadow p-6 mb-10">
+
+          <h2 className="text-2xl font-bold text-[#092E20] mb-6">
+            Industry Distribution
+          </h2>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+            {industries.map((item) => {
+              const count = leads.filter(
+                (lead) => lead.industry === item
+              ).length;
+
+              return (
+                <div
+                  key={item}
+                  className="border rounded-2xl p-4"
+                >
+
+                  <h3 className="font-semibold text-sm">
+                    {item}
+                  </h3>
+
+                  <p className="text-2xl font-bold mt-2 text-[#092E20]">
+                    {count}
+                  </p>
+
+                </div>
+              );
+            })}
+
+          </div>
+
+        </div>
+
+        {/* WEEKDAY LOAD */}
+
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-10">
 
           {weekdays.map((day) => (
 
@@ -231,7 +362,7 @@ export default function CRMPage() {
               </p>
 
               <p className="text-sm text-gray-500 mt-1">
-                Leads
+                Calls
               </p>
 
             </div>
@@ -240,66 +371,35 @@ export default function CRMPage() {
 
         </div>
 
-        {/* OVERDUE FOLLOWUPS */}
+        {/* OVERDUE ALERT */}
 
         <div className="bg-red-100 border-2 border-red-400 rounded-2xl p-6 mb-10">
 
-          <h2 className="text-3xl font-bold text-red-700 mb-6">
-            Missed / Overdue Follow-Ups
-          </h2>
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
 
-          <div className="grid md:grid-cols-2 gap-4">
+            <div>
 
-            {overdueLeads.length > 0 ? (
-              overdueLeads.map((lead) => (
+              <h2 className="text-3xl font-bold text-red-700">
+                Overdue Follow-Ups
+              </h2>
 
-                <div
-                  key={lead.id}
-                  className="bg-white border-2 border-red-500 rounded-2xl p-5 shadow"
-                >
-
-                  <h3 className="text-xl font-bold text-red-700">
-                    {lead.name}
-                  </h3>
-
-                  <p>{lead.company}</p>
-
-                  <p>{lead.phone}</p>
-
-                  <p className="mt-3 text-red-600 font-semibold">
-                    Missed Follow-Up:
-                    {' '}
-                    {lead.followup}
-                  </p>
-
-                  <div className="flex flex-wrap gap-3 mt-5">
-
-                    <a
-                      href={`tel:${lead.phone}`}
-                      className="bg-red-600 text-white px-4 py-2 rounded-xl"
-                    >
-                      Call Now
-                    </a>
-
-                    <button
-                      onClick={() =>
-                        markDone(lead)
-                      }
-                      className="bg-blue-600 text-white px-4 py-2 rounded-xl"
-                    >
-                      Mark Done
-                    </button>
-
-                  </div>
-
-                </div>
-
-              ))
-            ) : (
-              <p className="text-gray-600">
-                No overdue follow-ups
+              <p className="mt-2 text-red-600">
+                Missed callbacks requiring immediate action
               </p>
-            )}
+
+            </div>
+
+            <div className="text-right">
+
+              <p className="text-4xl font-bold text-red-700">
+                {overdueLeads.length}
+              </p>
+
+              <p className="text-red-600">
+                {overdueRate}% of total leads
+              </p>
+
+            </div>
 
           </div>
 
@@ -437,15 +537,6 @@ export default function CRMPage() {
                       Call
                     </a>
 
-                    <a
-                      href={`https://wa.me/91${lead.phone}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-green-500 text-white px-4 py-2 rounded-xl"
-                    >
-                      WhatsApp
-                    </a>
-
                     <button
                       onClick={() =>
                         setEditingLead(
@@ -455,6 +546,15 @@ export default function CRMPage() {
                       className="bg-yellow-500 text-white px-4 py-2 rounded-xl"
                     >
                       Edit
+                    </button>
+
+                    <button
+                      onClick={() =>
+                        markDone(lead)
+                      }
+                      className="bg-blue-600 text-white px-4 py-2 rounded-xl"
+                    >
+                      Done
                     </button>
 
                   </div>
