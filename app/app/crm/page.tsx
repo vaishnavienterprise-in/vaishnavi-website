@@ -2,7 +2,18 @@
 
 import { useState, useEffect } from 'react';
 
+import {
+  collection,
+  addDoc,
+  onSnapshot,
+  deleteDoc,
+  doc,
+} from 'firebase/firestore';
+
+import { db } from '@/lib/firebase';
+
 interface Lead {
+  id?: string;
   name: string;
   company: string;
   phone: string;
@@ -12,37 +23,40 @@ interface Lead {
 
 export default function CRMPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
+  const [search, setSearch] = useState('');
+
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [phone, setPhone] = useState('');
   const [status, setStatus] = useState('New');
   const [followup, setFollowup] = useState('');
-  const [search, setSearch] = useState('');
 
   useEffect(() => {
-    const savedLeads = localStorage.getItem('ve-leads');
+    const unsubscribe = onSnapshot(
+      collection(db, 'leads'),
+      (snapshot) => {
+        const leadsData: Lead[] = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...(doc.data() as Omit<Lead, 'id'>),
+        }));
 
-    if (savedLeads) {
-      setLeads(JSON.parse(savedLeads));
-    }
+        setLeads(leadsData);
+      }
+    );
+
+    return () => unsubscribe();
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem('ve-leads', JSON.stringify(leads));
-  }, [leads]);
-
-  const addLead = () => {
+  const addLead = async () => {
     if (!name || !phone) return;
 
-    const newLead = {
+    await addDoc(collection(db, 'leads'), {
       name,
       company,
       phone,
       status,
       followup,
-    };
-
-    setLeads([newLead, ...leads]);
+    });
 
     setName('');
     setCompany('');
@@ -51,13 +65,17 @@ export default function CRMPage() {
     setFollowup('');
   };
 
-  const deleteLead = (phone: string) => {
-    const updatedLeads = leads.filter(
-      (lead) => lead.phone !== phone
-    );
+  const deleteLead = async (id?: string) => {
+    if (!id) return;
 
-    setLeads(updatedLeads);
+    await deleteDoc(doc(db, 'leads', id));
   };
+
+  const filteredLeads = leads.filter((lead) =>
+    lead.name.toLowerCase().includes(search.toLowerCase()) ||
+    lead.company.toLowerCase().includes(search.toLowerCase()) ||
+    lead.phone.includes(search)
+  );
 
   return (
     <div className="min-h-screen bg-gray-100 p-6">
@@ -67,6 +85,17 @@ export default function CRMPage() {
         <h1 className="text-4xl font-bold text-[#092E20] mb-8">
           Vaishnavi Enterprise CRM
         </h1>
+
+        <div className="bg-white rounded-2xl shadow p-6 mb-6">
+
+          <input
+            placeholder="Search Leads..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full border p-3 rounded-xl"
+          />
+
+        </div>
 
         <div className="bg-white rounded-2xl shadow p-6 mb-10">
 
@@ -122,32 +151,12 @@ export default function CRMPage() {
 
         </div>
 
-        <div className="mb-6">
-          <input
-            type="text"
-            placeholder="Search customer or company..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full border p-4 rounded-xl"
-          />
-        </div>
-
         <div className="space-y-4">
 
-          {leads
-            .filter(
-              (lead) =>
-                lead.name
-                  .toLowerCase()
-                  .includes(search.toLowerCase()) ||
-                lead.company
-                  .toLowerCase()
-                  .includes(search.toLowerCase())
-            )
-            .map((lead, index) => (
+          {filteredLeads.map((lead) => (
 
             <div
-              key={index}
+              key={lead.id}
               className="bg-white rounded-2xl shadow p-6"
             >
 
@@ -202,16 +211,8 @@ export default function CRMPage() {
                     Send Intro
                   </a>
 
-                  <a
-                    href={`https://wa.me/91${lead.phone}?text=Hello ${lead.name}, please check your quotation from Vaishnavi Enterprise https://vaishnavienterprise.in/app/quotation`}
-                    target="_blank"
-                    className="bg-[#D4AF37] text-[#092E20] px-4 py-2 rounded-xl font-semibold"
-                  >
-                    Send Quotation
-                  </a>
-
                   <button
-                    onClick={() => deleteLead(lead.phone)}
+                    onClick={() => deleteLead(lead.id)}
                     className="bg-red-600 text-white px-4 py-2 rounded-xl"
                   >
                     Delete
