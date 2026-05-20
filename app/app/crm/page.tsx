@@ -244,10 +244,119 @@ export default function CRMPage() {
   );
 
   const followupLeads = leads.filter(
-    (lead) =>
-      lead.followup &&
-      new Date(lead.followup) >=
-        new Date()
+    (lead) => lead.followup
+  );
+
+  const renderLeadDetails = (
+    lead: Lead
+  ) => (
+    <div className="mt-5 border-t pt-5">
+
+      <div className="space-y-3">
+
+        <p>
+          <strong>Email:</strong>{' '}
+          {lead.email || 'Not Added'}
+        </p>
+
+        <p>
+          <strong>Website:</strong>{' '}
+          {lead.website || 'Not Added'}
+        </p>
+
+        <p>
+          <strong>Address:</strong>{' '}
+          {lead.address || 'Not Added'}
+        </p>
+
+        <p>
+          <strong>Industry:</strong>{' '}
+          {lead.industry || 'Not Added'}
+        </p>
+
+      </div>
+
+      <div className="mt-5">
+
+        <label className="font-semibold block mb-2">
+          Follow-Up Date
+        </label>
+
+        <input
+          type="date"
+          value={lead.followup || ''}
+          onChange={(e) =>
+            updateLeadField(
+              lead.id,
+              'followup',
+              e.target.value
+            )
+          }
+          className="border p-3 rounded-xl w-full"
+        />
+
+        <button
+          onClick={() =>
+            updateLead(lead)
+          }
+          className="mt-3 bg-blue-600 text-white px-4 py-2 rounded-xl"
+        >
+          Save Follow-Up
+        </button>
+
+      </div>
+
+      <div className="mt-6">
+
+        <h3 className="font-bold mb-3">
+          Notes History
+        </h3>
+
+        <div className="space-y-2 mb-4">
+
+          {lead.notes &&
+          lead.notes.length > 0 ? (
+            lead.notes.map(
+              (note, index) => (
+                <div
+                  key={index}
+                  className="bg-gray-100 p-3 rounded-xl text-sm"
+                >
+                  {note}
+                </div>
+              )
+            )
+          ) : (
+            <p className="text-gray-500">
+              No Notes
+            </p>
+          )}
+
+        </div>
+
+        <input
+          placeholder="Add call note..."
+          value={noteText}
+          onChange={(e) =>
+            setNoteText(
+              e.target.value
+            )
+          }
+          className="border p-3 rounded-xl w-full mb-3"
+        />
+
+        <button
+          onClick={() =>
+            addNote(lead)
+          }
+          className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
+        >
+          Save Note
+        </button>
+
+      </div>
+
+    </div>
   );
 
   return (
@@ -433,102 +542,10 @@ export default function CRMPage() {
                   </div>
 
                   {expandedLead ===
-                    lead.id && (
-
-                    <div className="mt-5 border-t pt-5">
-
-                      <div className="space-y-2">
-
-                        <p>
-                          <strong>Email:</strong>{' '}
-                          {lead.email}
-                        </p>
-
-                        <p>
-                          <strong>Website:</strong>{' '}
-                          {lead.website}
-                        </p>
-
-                        <p>
-                          <strong>Address:</strong>{' '}
-                          {lead.address}
-                        </p>
-
-                        <p>
-                          <strong>Industry:</strong>{' '}
-                          {lead.industry}
-                        </p>
-
-                        <p>
-                          <strong>Follow Up:</strong>{' '}
-                          {lead.followup ||
-                            'Not Set'}
-                        </p>
-
-                      </div>
-
-                      <div className="mt-5">
-
-                        <h3 className="font-bold mb-3">
-                          Notes History
-                        </h3>
-
-                        <div className="space-y-2 mb-4">
-
-                          {lead.notes &&
-                          lead.notes.length >
-                            0 ? (
-                            lead.notes.map(
-                              (
-                                note,
-                                index
-                              ) => (
-                                <div
-                                  key={
-                                    index
-                                  }
-                                  className="bg-gray-100 p-3 rounded-xl text-sm"
-                                >
-                                  {note}
-                                </div>
-                              )
-                            )
-                          ) : (
-                            <p className="text-gray-500">
-                              No Notes
-                            </p>
-                          )}
-
-                        </div>
-
-                        <input
-                          placeholder="Add call note..."
-                          value={noteText}
-                          onChange={(e) =>
-                            setNoteText(
-                              e.target
-                                .value
-                            )
-                          }
-                          className="border p-3 rounded-xl w-full mb-3"
-                        />
-
-                        <button
-                          onClick={() =>
-                            addNote(
-                              lead
-                            )
-                          }
-                          className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
-                        >
-                          Save Note
-                        </button>
-
-                      </div>
-
-                    </div>
-
-                  )}
+                    lead.id &&
+                    renderLeadDetails(
+                      lead
+                    )}
 
                 </div>
 
@@ -551,19 +568,78 @@ export default function CRMPage() {
                 className="bg-white rounded-3xl p-5"
               >
 
-                <h2 className="text-xl font-bold">
-                  {lead.name}
-                </h2>
+                <div className="flex justify-between">
 
-                <p>{lead.company}</p>
+                  <div>
 
-                <p className="mt-3">
-                  Follow Up Date:
+                    <h2 className="text-xl font-bold">
+                      {lead.name}
+                    </h2>
+
+                    <p className="text-gray-500">
+                      {lead.company}
+                    </p>
+
+                  </div>
+
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(
+                      lead.status
+                    )}`}
+                  >
+                    {lead.status}
+                  </span>
+
+                </div>
+
+                <p className="mt-4">
+                  {lead.phone}
                 </p>
 
-                <p className="font-bold text-yellow-700">
+                <p className="mt-2 text-yellow-700 font-semibold">
+                  Follow-Up:
                   {lead.followup}
                 </p>
+
+                <div className="flex gap-2 mt-5 flex-wrap">
+
+                  <a
+                    href={`tel:${lead.phone}`}
+                    className="bg-green-600 text-white px-4 py-2 rounded-xl"
+                  >
+                    Call
+                  </a>
+
+                  <a
+                    href={`https://wa.me/91${lead.phone}`}
+                    target="_blank"
+                    className="bg-green-500 text-white px-4 py-2 rounded-xl"
+                  >
+                    WhatsApp
+                  </a>
+
+                  <button
+                    onClick={() =>
+                      setExpandedLead(
+                        expandedLead ===
+                          lead.id
+                          ? null
+                          : lead.id ||
+                              null
+                      )
+                    }
+                    className="bg-[#092E20] text-white px-4 py-2 rounded-xl"
+                  >
+                    Details
+                  </button>
+
+                </div>
+
+                {expandedLead ===
+                  lead.id &&
+                  renderLeadDetails(
+                    lead
+                  )}
 
               </div>
 
@@ -629,7 +705,7 @@ export default function CRMPage() {
 
                     </div>
 
-                    <p className="mt-3">
+                    <p className="mt-4">
                       {lead.phone}
                     </p>
 
@@ -689,6 +765,12 @@ export default function CRMPage() {
                       </button>
 
                     </div>
+
+                    {expandedLead ===
+                      lead.id &&
+                      renderLeadDetails(
+                        lead
+                      )}
 
                     {editingLead ===
                       lead.id && (
