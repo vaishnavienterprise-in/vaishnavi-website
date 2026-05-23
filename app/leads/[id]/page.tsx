@@ -1,12 +1,32 @@
-export const runtime = 'edge';
-
 'use client';
+
+export const runtime = 'edge';
 
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Lead, Note } from '@/types';
-import { getLead, subscribeToNotes, addNote, updateLead, deleteLead } from '@/services/leadService';
-import { ArrowLeft, Phone, Mail, Globe, MessageCircle, MapPin, Building, Calendar, Edit, Trash2, Calculator } from 'lucide-react';
+import {
+  getLead,
+  subscribeToNotes,
+  addNote,
+  updateLead,
+  deleteLead
+} from '@/services/leadService';
+
+import {
+  ArrowLeft,
+  Phone,
+  Mail,
+  Globe,
+  MessageCircle,
+  MapPin,
+  Building,
+  Calendar,
+  Edit,
+  Trash2,
+  Calculator
+} from 'lucide-react';
+
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { QuotationModal } from '@/components/quotation-modal';
@@ -31,7 +51,7 @@ export default function LeadDetailPage() {
       setLoading(false);
     });
 
-    const unsub = subscribeToNotes(id, (fetchedNotes) => {
+    const unsub = subscribeToNotes(id, fetchedNotes => {
       setNotes(fetchedNotes);
     });
 
@@ -57,11 +77,13 @@ export default function LeadDetailPage() {
   const handleStatusChange = async (newStatus: any) => {
     if (!lead.id) return;
 
-    await updateLead(lead.id, { status: newStatus });
+    await updateLead(lead.id, {
+      status: newStatus
+    });
 
     setLead({
       ...lead,
-      status: newStatus,
+      status: newStatus
     });
   };
 
@@ -77,7 +99,7 @@ export default function LeadDetailPage() {
 
       await updateLead(lead.id, {
         followUpDate: followUpTimestamp,
-        status: 'Follow Up',
+        status: 'Follow Up'
       });
 
       setLead(prev =>
@@ -85,7 +107,7 @@ export default function LeadDetailPage() {
           ? {
               ...prev,
               followUpDate: followUpTimestamp,
-              status: 'Follow Up',
+              status: 'Follow Up'
             }
           : prev
       );
@@ -110,9 +132,14 @@ export default function LeadDetailPage() {
   const totalCallsMade = notes.filter(n => {
     const text = n.text.toLowerCase();
 
-    return ['called', 'talked', 'call', 'spoke', 'conversation', 'reached'].some(
-      kw => text.includes(kw)
-    );
+    return [
+      'called',
+      'talked',
+      'call',
+      'spoke',
+      'conversation',
+      'reached'
+    ].some(kw => text.includes(kw));
   }).length;
 
   return (
@@ -181,24 +208,6 @@ export default function LeadDetailPage() {
           </div>
         </div>
       </div>
-
-      {showQuoteModal && lead.id && (
-        <QuotationModal
-          leadId={lead.id}
-          currentAmount={lead.quotationAmount}
-          onClose={() => setShowQuoteModal(false)}
-          onSuccess={(amount) => {
-            setLead({
-              ...lead,
-              quotationAmount: amount,
-              status: 'Quotation Sent',
-              quotationSentDate: Date.now(),
-            });
-
-            setShowQuoteModal(false);
-          }}
-        />
-      )}
     </div>
   );
 }
