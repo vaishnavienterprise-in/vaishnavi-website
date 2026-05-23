@@ -1,37 +1,45 @@
 {
-  "name": "vaishnavi-website",
+  "name": "ai-studio-applet",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "next lint"
   },
   "dependencies": {
-    "@google/genai": "^1.17.0",
-    "@hookform/resolvers": "^5.2.1",
-    "autoprefixer": "^10.4.21",
-    "class-variance-authority": "^0.7.1",
+    "@ducanh2912/next-pwa": "^10.2.9",
+    "@google/genai": "^2.4.0",
+    "@hookform/resolvers": "^3.9.0",
+    "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
-    "firebase": "^11.7.1",
-    "html2canvas": "^1.4.1",
-    "jspdf": "^2.5.2",
-    "lucide-react": "^0.553.0",
-    "motion": "^12.23.24",
-    "next": "^15.5.16",
-    "postcss": "^8.5.6",
+    "date-fns": "^3.6.0",
+    "firebase": "^10.12.5",
+    "firebase-tools": "^13.15.1",
+    "jspdf": "^2.5.1",
+    "jspdf-autotable": "^3.8.2",
+    "lucide-react": "^0.428.0",
+    "motion": "^11.5.0",
+    "next": "15.0.0",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
-    "tailwind-merge": "^3.3.1"
+    "react-hook-form": "^7.52.2",
+    "tailwind-merge": "^2.5.2",
+    "xlsx": "^0.18.5",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@types/jspdf": "^2.0.0",
     "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "15.5.16",
-    "tailwindcss": "^3.4.17",
-    "typescript": "^5.9.3"
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "@tailwindcss/postcss": "4.1.11",
+    "autoprefixer": "^10.4.20",
+    "eslint": "8.57.0",
+    "eslint-config-next": "15.0.0",
+    "postcss": "^8",
+    "tailwindcss": "4.1.11",
+    "typescript": "^5"
   }
 }

@@ -1,0 +1,48 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "A sales lead block.",
+      "type": "object",
+      "properties": {
+        "customerName": { "type": "string" },
+        "companyName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "email": { "type": "string" },
+        "website": { "type": "string" },
+        "address": { "type": "string" },
+        "industry": { "type": "string" },
+        "assignedDay": { "type": "string" },
+        "status": { "type": "string" },
+        "followUpDate": { "type": "number" },
+        "quotationAmount": { "type": "number" },
+        "quotationSentDate": { "type": "number" },
+        "expectedClosingDate": { "type": "number" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "userId": { "type": "string" }
+      },
+      "required": ["customerName", "companyName", "phoneNumber", "industry", "assignedDay", "status", "userId", "createdAt", "updatedAt"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "Communication history note attached to a lead.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Stores the leads for the authenticated user."
+    },
+    "/leads/{leadId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/Note" },
+      "description": "Stores the notes history for each lead."
+    }
+  }
+}

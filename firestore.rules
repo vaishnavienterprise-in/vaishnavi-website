@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+
+    function isValidLead(data) {
+      return data.keys().hasAll(['customerName', 'companyName', 'phoneNumber', 'industry', 'assignedDay', 'status', 'userId', 'createdAt', 'updatedAt']) &&
+             data.customerName is string && data.customerName.size() <= 200 &&
+             data.companyName is string && data.companyName.size() <= 200 &&
+             data.phoneNumber is string && data.phoneNumber.size() <= 30 &&
+             data.industry is string && data.industry.size() <= 100 &&
+             data.assignedDay is string && data.assignedDay.size() <= 20 &&
+             data.status is string && data.status.size() <= 50 &&
+             data.userId == request.auth.uid &&
+             data.createdAt is number &&
+             data.updatedAt is number &&
+             (data.get('email', '') is string && data.get('email', '').size() <= 200) &&
+             (data.get('website', '') is string && data.get('website', '').size() <= 500) &&
+             (data.get('address', '') is string && data.get('address', '').size() <= 1000) &&
+             (data.get('followUpDate', 0) is number) &&
+             (data.get('quotationAmount', 0) is number) &&
+             (data.get('quotationSentDate', 0) is number) &&
+             (data.get('expectedClosingDate', 0) is number);
+    }
+    
+    function isValidNote(data) {
+      return data.keys().hasAll(['text', 'createdAt', 'userId']) &&
+             data.text is string && data.text.size() <= 10000 &&
+             data.createdAt is number &&
+             data.userId == request.auth.uid;
+    }
+
+    match /leads/{leadId} {
+      allow read: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() && isValidId(leadId) && 
+                       isValidLead(incoming()) && 
+                       incoming().keys().size() <= 16;
+                       
+      allow update: if isSignedIn() && isValidId(leadId) && existing().userId == request.auth.uid &&
+                       isValidLead(incoming()) && 
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt;
+                       
+      allow delete: if isSignedIn() && isValidId(leadId) && existing().userId == request.auth.uid;
+      
+      match /notes/{noteId} {
+        allow read: if isSignedIn() && existing().userId == request.auth.uid;
+        allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+                    
+        allow create: if isSignedIn() && isValidId(noteId) &&
+                         isValidNote(incoming()) &&
+                         incoming().keys().size() == 3 &&
+                         exists(/databases/$(database)/documents/leads/$(leadId)) &&
+                         get(/databases/$(database)/documents/leads/$(leadId)).data.userId == request.auth.uid;
+                         
+        allow update: if false; // immutable history
+        
+        allow delete: if isSignedIn() && isValidId(noteId) && existing().userId == request.auth.uid;
+      }
+    }
+  }
+}

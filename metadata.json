@@ -1,6 +1,6 @@
 {
-  "name": "VE website project",
-  "description": "Premium modern responsive corporate website for Vaishnavi Enterprise specializing in self-adhesive label printing solutions.",
+  "name": "",
+  "description": "",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
