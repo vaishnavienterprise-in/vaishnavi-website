@@ -1,5 +1,7 @@
 'use client';
+
 export const runtime = 'edge';
+
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
