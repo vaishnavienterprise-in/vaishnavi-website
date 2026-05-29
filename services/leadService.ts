@@ -64,19 +64,25 @@ export const createLead = async (
   >
 ) => {
   try {
+    console.log('Creating lead...', lead);
+
     const newDocRef = doc(collection(db, 'leads'));
 
     const newLead = {
       ...lead,
       createdAt: Date.now(),
       updatedAt: Date.now(),
+      userId: 'vaishnavi-enterprise',
     };
 
     await setDoc(newDocRef, newLead);
 
+    console.log('Lead created successfully');
+
     return newDocRef.id;
   } catch (err) {
-    console.error(err);
+    console.error('CREATE LEAD ERROR:', err);
+    alert(JSON.stringify(err));
     throw err;
   }
 };
@@ -119,6 +125,7 @@ export const addNote = async (
     await setDoc(newDocRef, {
       text,
       createdAt: Date.now(),
+      userId: 'vaishnavi-enterprise',
     });
   } catch (err) {
     console.error(err);
