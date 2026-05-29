@@ -22,17 +22,23 @@ export const subscribeToLeads = (
     orderBy('createdAt', 'desc')
   );
 
-  return onSnapshot(q, (snapshot) => {
-    const leads = snapshot.docs.map(
-      (doc) =>
-        ({
-          ...doc.data(),
-          id: doc.id,
-        }) as Lead
-    );
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const leads = snapshot.docs.map(
+        (doc) =>
+          ({
+            ...doc.data(),
+            id: doc.id,
+          }) as Lead
+      );
 
-    callback(leads);
-  });
+      callback(leads);
+    },
+    (error) => {
+      console.error('SUBSCRIBE LEADS ERROR:', error);
+    }
+  );
 };
 
 export const getLead = async (
@@ -52,7 +58,7 @@ export const getLead = async (
 
     return null;
   } catch (err) {
-    console.error(err);
+    console.error('GET LEAD ERROR:', err);
     return null;
   }
 };
@@ -73,6 +79,8 @@ export const createLead = async (
       createdAt: Date.now(),
       updatedAt: Date.now(),
       userId: 'vaishnavi-enterprise',
+      followUpDate: lead.followUpDate || null,
+      notesHistory: lead.notesHistory || [],
     };
 
     await setDoc(newDocRef, newLead);
@@ -80,9 +88,15 @@ export const createLead = async (
     console.log('Lead created successfully');
 
     return newDocRef.id;
-  } catch (err) {
+  } catch (err: any) {
     console.error('CREATE LEAD ERROR:', err);
-    alert(JSON.stringify(err));
+
+    if (err?.message) {
+      alert(err.message);
+    } else {
+      alert('Firestore connection failed');
+    }
+
     throw err;
   }
 };
@@ -99,7 +113,7 @@ export const updateLead = async (
       updatedAt: Date.now(),
     });
   } catch (err) {
-    console.error(err);
+    console.error('UPDATE LEAD ERROR:', err);
   }
 };
 
@@ -109,7 +123,7 @@ export const deleteLead = async (id: string) => {
 
     await deleteDoc(docRef);
   } catch (err) {
-    console.error(err);
+    console.error('DELETE LEAD ERROR:', err);
   }
 };
 
@@ -128,7 +142,7 @@ export const addNote = async (
       userId: 'vaishnavi-enterprise',
     });
   } catch (err) {
-    console.error(err);
+    console.error('ADD NOTE ERROR:', err);
   }
 };
 
@@ -141,15 +155,21 @@ export const subscribeToNotes = (
     orderBy('createdAt', 'desc')
   );
 
-  return onSnapshot(q, (snapshot) => {
-    const notes = snapshot.docs.map(
-      (doc) =>
-        ({
-          ...doc.data(),
-          id: doc.id,
-        }) as Note
-    );
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const notes = snapshot.docs.map(
+        (doc) =>
+          ({
+            ...doc.data(),
+            id: doc.id,
+          }) as Note
+      );
 
-    callback(notes);
-  });
+      callback(notes);
+    },
+    (error) => {
+      console.error('NOTES ERROR:', error);
+    }
+  );
 };
