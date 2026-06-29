@@ -11,6 +11,10 @@ export const metadata: Metadata = {
   title: 'Vaishnavi Enterprise',
   description: 'Self Adhesive Label Manufacturer in Ahmedabad',
   manifest: '/manifest.webmanifest',
+
+  verification: {
+    google: 'GxgyU5kGE8Jsf35DDbJLx-7tFdFYQEU2kMJjRZEDSaQ',
+  },
 };
 
 export const viewport = {
