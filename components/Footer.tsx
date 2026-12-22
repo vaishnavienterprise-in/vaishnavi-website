@@ -1,7 +1,7 @@
 'use client';
 
-import { Facebook, Instagram, Linkedin, Twitter } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 export default function Footer() {
   return (
@@ -18,41 +18,37 @@ export default function Footer() {
             <p className="text-gray-400 text-sm leading-relaxed mt-4">
               Premium self-adhesive label printing solutions. Delivering precision, quality, and reliability to businesses across India.
             </p>
-            <div className="flex gap-4">
-              <a href="#" className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#D4AF37] hover:text-[#092E20] transition-colors"><Facebook className="w-4 h-4" /></a>
-              <a href="#" className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#D4AF37] hover:text-[#092E20] transition-colors"><Instagram className="w-4 h-4" /></a>
-              <a href="#" className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#D4AF37] hover:text-[#092E20] transition-colors"><Linkedin className="w-4 h-4" /></a>
-            </div>
           </div>
 
           <div>
             <h3 className="font-serif text-lg mb-6 text-[#D4AF37]">Quick Links</h3>
             <ul className="space-y-3 text-sm text-gray-400">
-              <li><a href="#home" className="hover:text-white transition-colors">Home</a></li>
-              <li><a href="#about" className="hover:text-white transition-colors">About Us</a></li>
-              <li><a href="#solutions" className="hover:text-white transition-colors">Our Solutions</a></li>
-              <li><a href="#industries" className="hover:text-white transition-colors">Industries Serve</a></li>
-              <li><a href="#calculator" className="hover:text-white transition-colors">Cost Estimator</a></li>
+              <li><Link href="/#home" className="hover:text-white transition-colors">Home</Link></li>
+              <li><Link href="/#about" className="hover:text-white transition-colors">About Us</Link></li>
+              <li><Link href="/#solutions" className="hover:text-white transition-colors">Our Solutions</Link></li>
+              <li><Link href="/#industries" className="hover:text-white transition-colors">Industries Serve</Link></li>
+              <li><Link href="/#calculator" className="hover:text-white transition-colors">Cost Estimator</Link></li>
             </ul>
           </div>
 
           <div>
             <h3 className="font-serif text-lg mb-6 text-[#D4AF37]">Products</h3>
             <ul className="space-y-3 text-sm text-gray-400">
-              <li><a href="#solutions" className="hover:text-white transition-colors">Barcode Labels</a></li>
-              <li><a href="#solutions" className="hover:text-white transition-colors">Pharma Labels</a></li>
-              <li><a href="#solutions" className="hover:text-white transition-colors">FMCG Labels</a></li>
-              <li><a href="#solutions" className="hover:text-white transition-colors">Hologram Labels</a></li>
-              <li><a href="#solutions" className="hover:text-white transition-colors">Customized Labels</a></li>
+              <li><Link href="/roll-labels" className="hover:text-white transition-colors">Roll Form Labels</Link></li>
+              <li><Link href="/barcode-labels" className="hover:text-white transition-colors">Barcode Labels</Link></li>
+              <li><Link href="/hologram-labels" className="hover:text-white transition-colors">Hologram Labels</Link></li>
+              <li><Link href="/#solutions" className="hover:text-white transition-colors">Pharma Labels</Link></li>
+              <li><Link href="/#solutions" className="hover:text-white transition-colors">FMCG Labels</Link></li>
+              <li><Link href="/#solutions" className="hover:text-white transition-colors">Customized Labels</Link></li>
             </ul>
           </div>
 
           <div className="lg:col-span-1">
              <h3 className="font-serif text-lg mb-6 text-[#D4AF37]">Contact Us</h3>
              <ul className="space-y-3 text-sm text-gray-400 mb-6">
-               <li>+91 8200223356</li>
-               <li>+91 8238290762</li>
-               <li>info@vaishnavienterprise.in</li>
+               <li><a href="tel:+918200223356" className="hover:text-white transition-colors">+91 8200223356</a></li>
+               <li><a href="tel:+918238290762" className="hover:text-white transition-colors">+91 8238290762</a></li>
+               <li><a href="mailto:vaishnavienterprise.print@gmail.com" className="hover:text-white transition-colors">vaishnavienterprise.print@gmail.com</a></li>
                <li className="mt-4 pt-4 border-t border-white/10">
                  <span className="text-white font-medium mb-1 block">Office Address:</span>
                  315, Suncor Plaza, Nr. Jashodanagar BRTS Bus Stand, N.H. - 8, Jashodanagar, Ahmedabad - 380026
@@ -74,12 +70,8 @@ export default function Footer() {
 
         </div>
 
-        <div className="pt-8 border-t border-white/10 text-center flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-500 uppercase tracking-widest">
+        <div className="pt-8 border-t border-white/10 text-center text-xs text-gray-500 uppercase tracking-widest">
           <p>&copy; {new Date().getFullYear()} Vaishnavi Enterprise. All rights reserved.</p>
-          <div className="flex gap-6">
-            <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
-          </div>
         </div>
       </div>
     </footer>
