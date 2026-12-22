@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
@@ -8,10 +9,16 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://vaishnavienterprise.in'),
+
   title: 'Self Adhesive Label Manufacturer in Ahmedabad | Vaishnavi',
 
   description:
     'Self-adhesive label manufacturer in Ahmedabad. Barcode, roll form and hologram labels. Custom sizes, bulk orders, fast delivery. Get a quote on WhatsApp.',
+
+  alternates: {
+    canonical: '/',
+  },
 
   manifest: '/manifest.webmanifest',
 
