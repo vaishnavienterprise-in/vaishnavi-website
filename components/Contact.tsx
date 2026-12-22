@@ -69,8 +69,8 @@ Requirement: ${message}`;
 
             {/* ADDRESS */}
             <div className="text-sm text-gray-300">
-              <p>315, Suncor Plaza, Ahmedabad</p>
-              <p>Rakhial, Ahmedabad</p>
+              <p>315, Suncor Plaza, Nr. Jashodanagar BRTS Bus Stand,</p>
+              <p>N.H. - 8, Jashodanagar, Ahmedabad - 380026</p>
             </div>
 
           </div>
