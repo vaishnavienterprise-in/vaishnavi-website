@@ -3,7 +3,9 @@
 import Hero from '@/components/Hero';
 import About from '@/components/About';
 import Features from '@/components/Features';
+import Solutions from '@/components/Solutions';
 import Industries from '@/components/Industries';
+import Clients from '@/components/Clients';
 import Calculator from '@/components/Calculator';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
@@ -16,7 +18,9 @@ export default function HomePage() {
       <Hero />
       <About />
       <Features />
+      <Solutions />
       <Industries />
+      <Clients />
       <Calculator />
       <Contact />
       <Footer />
