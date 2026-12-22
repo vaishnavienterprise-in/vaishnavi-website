@@ -53,13 +53,16 @@ export default function About() {
               Vaishnavi Enterprise specializes in high-quality self-adhesive label printing solutions for industries including FMCG, pharmaceuticals, cosmetics, food packaging, and manufacturing. 
             </p>
             <p className="text-lg text-gray-600 leading-relaxed font-light">
+              Vaishnavi Enterprise started in 2020, backed by our family&apos;s 25+ years in the printing industry.
+            </p>
+            <p className="text-lg text-gray-600 leading-relaxed font-light">
               We focus on precision printing, customized solutions, timely delivery, and premium print quality to empower businesses across India with packaging that stands out and stays secure.
             </p>
             
             <div className="grid grid-cols-2 gap-8 pt-8 border-t border-gray-100">
               <div>
-                <p className="text-4xl font-serif text-[#092E20] mb-2">10<span className="text-[#D4AF37]">+</span></p>
-                <p className="text-sm uppercase tracking-wider text-gray-500 font-medium">Years Experience</p>
+                <p className="text-4xl font-serif text-[#092E20] mb-2">25<span className="text-[#D4AF37]">+</span></p>
+                <p className="text-sm uppercase tracking-wider text-gray-500 font-medium">Years Printing Experience</p>
               </div>
               <div>
                 <p className="text-4xl font-serif text-[#092E20] mb-2">High</p>
