@@ -11,6 +11,14 @@ const CLIENTS = [
   'IKC',
   'Kavit Soap',
   'Amrut International',
+  'Aelicure Pharma',
+  'Glexon Healthcare',
+  'Nexlife Nutriscience',
+  'Anoopam Cosmetics',
+  'Cosmetica Science',
+  'Sheetal IceCream',
+  'Laxmi Aggarbatti',
+  'Lunar Lubricants',
 ];
 
 export default function Clients() {
@@ -33,7 +41,7 @@ export default function Clients() {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-50px' }}
-              transition={{ duration: 0.5, delay: index * 0.08 }}
+              transition={{ duration: 0.5, delay: (index % 4) * 0.08 }}
               className="border border-gray-200 rounded p-6 text-center bg-[#f5f5f5] hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)] transition-all duration-500"
             >
               <p className="font-serif text-lg text-[#092E20]">{name}</p>
