@@ -8,11 +8,10 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title:
-    'Label Manufacturer in Ahmedabad | Barcode, Roll Form & Hologram Labels',
+  title: 'Self Adhesive Label Manufacturer in Ahmedabad | Vaishnavi',
 
   description:
-    'Vaishnavi Enterprise is a leading label manufacturer in Ahmedabad offering barcode labels, roll form labels, hologram labels, pharmaceutical labels, food labels, cosmetic labels and custom self adhesive stickers.',
+    'Self-adhesive label manufacturer in Ahmedabad. Barcode, roll form and hologram labels. Custom sizes, bulk orders, fast delivery. Get a quote on WhatsApp.',
 
   manifest: '/manifest.webmanifest',
 
