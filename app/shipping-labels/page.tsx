@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -32,6 +33,33 @@ const faqs = [
   {
     q: "Do you supply shipping labels across India?",
     a: "Yes. We are based in Ahmedabad and supply businesses across India.",
+  },
+];
+
+const photos = [
+  {
+    src: "/shipping-labels-1.jpg",
+    alt: "Shipping labels made by Vaishnavi Enterprise in Ahmedabad",
+  },
+  {
+    src: "/shipping-labels-2.jpg",
+    alt: "Shipping label rolls from Vaishnavi Enterprise",
+  },
+  {
+    src: "/shipping-labels-3.jpg",
+    alt: "Courier and e-commerce shipping labels by Vaishnavi Enterprise",
+  },
+  {
+    src: "/shipping-labels-4.jpg",
+    alt: "Printed shipping labels by Vaishnavi Enterprise, Ahmedabad",
+  },
+  {
+    src: "/shipping-labels-5.jpg",
+    alt: "Thermal shipping labels from Vaishnavi Enterprise",
+  },
+  {
+    src: "/shipping-labels-6.jpg",
+    alt: "Custom shipping labels by Vaishnavi Enterprise",
   },
 ];
 
@@ -89,6 +117,23 @@ export default function Page() {
         They carry the address, barcode and tracking details, so couriers and
         warehouses can scan and deliver each parcel correctly.
       </p>
+
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 my-10">
+        {photos.map((p) => (
+          <div
+            key={p.src}
+            className="relative aspect-[4/3] overflow-hidden rounded bg-gray-100"
+          >
+            <Image
+              src={p.src}
+              alt={p.alt}
+              fill
+              sizes="(min-width: 768px) 33vw, 50vw"
+              className="object-cover"
+            />
+          </div>
+        ))}
+      </div>
 
       <h2 className="text-2xl font-semibold mt-10 mb-4">
         Types of shipping labels we make
