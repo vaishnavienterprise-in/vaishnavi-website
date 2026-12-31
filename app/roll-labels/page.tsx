@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -31,6 +32,33 @@ const faqs = [
   },
 ];
 
+const photos = [
+  {
+    src: "/roll-labels-1.jpg",
+    alt: "Roll form labels printed by Vaishnavi Enterprise in Ahmedabad",
+  },
+  {
+    src: "/roll-labels-2.jpg",
+    alt: "Rolls of self-adhesive labels made by Vaishnavi Enterprise",
+  },
+  {
+    src: "/roll-labels-3.jpg",
+    alt: "Custom printed roll form labels from Vaishnavi Enterprise",
+  },
+  {
+    src: "/roll-labels-4.jpg",
+    alt: "Roll form label printing at Vaishnavi Enterprise, Ahmedabad",
+  },
+  {
+    src: "/roll-labels-5.jpg",
+    alt: "Roll form labels for packaging by Vaishnavi Enterprise",
+  },
+  {
+    src: "/roll-labels-6.jpg",
+    alt: "Vaishnavi Enterprise roll form labels, Ahmedabad",
+  },
+];
+
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -55,7 +83,7 @@ export default function Page() {
 
       <p className="mb-6 text-lg">
         Vaishnavi Enterprise prints roll form labels for businesses in Ahmedabad
-        and across Gujarat. Tell us your size, material and quantity, and we will
+        and across India. Tell us your size, material and quantity, and we will
         print labels that fit your product and your labelling machine. Small and
         bulk orders are both welcome.
       </p>
@@ -85,6 +113,23 @@ export default function Page() {
         them off one by one, or run the roll through a labelling machine. They
         save time, look neat, and are perfect if you label many products every day.
       </p>
+
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 my-10">
+        {photos.map((p) => (
+          <div
+            key={p.src}
+            className="relative aspect-[4/3] overflow-hidden rounded bg-gray-100"
+          >
+            <Image
+              src={p.src}
+              alt={p.alt}
+              fill
+              sizes="(min-width: 768px) 33vw, 50vw"
+              className="object-cover"
+            />
+          </div>
+        ))}
+      </div>
 
       <h2 className="text-2xl font-semibold mt-10 mb-4">Materials we offer</h2>
       <ul className="list-disc ml-6 space-y-2">
